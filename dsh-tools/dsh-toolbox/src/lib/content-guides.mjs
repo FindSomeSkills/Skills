@@ -20,7 +20,7 @@ export const GUIDES = {
           h: 'A profile, not a single mode',
           p: [
             '`dsh <name>` boots the profile stored under `$DSH_HOME/profiles/<name>`. A profile is a directory with two files: `package.json` (plugin dependencies plus a `dsh.profile.bundles` list) and `cordis.patch.yml` (your own patch layer).',
-            'The shipped profiles are `web`, `headless`, `sdk`, `sdk-minimal` and `acp`. The name `desktop` is reserved for the Electron app, so the CLI refuses to boot it. On first use, the shipped profiles initialise themselves from templates.',
+            'The shipped profiles are [`web`](/plugins/dsh-web-app/), [`headless`](/plugins/dsh-headless/), `sdk`, `sdk-minimal` and [`acp`](/plugins/dsh-acp/). The name `desktop` is reserved for the Electron app, so the CLI refuses to boot it. On first use, the shipped profiles initialise themselves from templates.',
           ],
         },
         {
@@ -61,7 +61,7 @@ export const GUIDES = {
           h: '它是一个 profile，不是一种模式',
           p: [
             '`dsh <名字>` 启动 `$DSH_HOME/profiles/<名字>` 下的 profile。一个 profile 就是一个目录，里面两个文件：`package.json`（插件依赖，加一份 `dsh.profile.bundles` 清单）和 `cordis.patch.yml`（你自己的补丁层）。',
-            '随包提供的是 `web`、`headless`、`sdk`、`sdk-minimal`、`acp` 五个。`desktop` 这个名字留给 Electron 应用，命令行会拒绝启动它。这五个首次使用时会从模板自动初始化。',
+            '随包提供的是 [`web`](/zh/plugins/dsh-web-app/)、[`headless`](/zh/plugins/dsh-headless/)、`sdk`、`sdk-minimal`、[`acp`](/zh/plugins/dsh-acp/) 五个。`desktop` 这个名字留给 Electron 应用，命令行会拒绝启动它。这五个首次使用时会从模板自动初始化。',
           ],
         },
         {
