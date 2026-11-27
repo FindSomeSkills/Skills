@@ -1,5 +1,7 @@
 # dsh-handoff
 
+四步上手（装、配、发、收）：[QUICKSTART.md](QUICKSTART.md)　·　站点页面：https://www.dshtoolbox.com/tools/handoff/
+
 把 DSH 会话从一台机器搬到另一台接着用。跨 Windows / macOS 时，会话文件里的 `header.cwd` 是绝对路径，DSH 用它推导该放哪、归哪个工作区；推导不出来就当损坏或游离在工作区外。这个工具改这几处，别的不动。
 
 零第三方依赖，Node.js 22.15 或更高（用到内置 zstd）。
