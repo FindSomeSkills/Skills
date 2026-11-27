@@ -1,0 +1,17 @@
+{
+  "name": "dsh-handoff",
+  "version": "0.1.5",
+  "private": true,
+  "type": "module",
+  "description": "DSH 会话跨机搬运：改写 header.cwd、附件增量、workspace 归位",
+  "bin": {
+    "dsh-handoff": "./bin/dsh-handoff.mjs"
+  },
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "status": "node bin/dsh-handoff.mjs status",
+    "test": "node --test test/handoff.test.mjs"
+  }
+}

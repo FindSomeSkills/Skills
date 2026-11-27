@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Handoff",
+    "description": "Shows sessions sent by your other machine under the composer. One click receives: rewrites cwd, brings attachments, files it into the right workspace, and continues. When this machine's DSH is running, a separate script stops it, imports, and starts it again.",
+    "detail": "docs/DETAIL.md"
+  }
+}
