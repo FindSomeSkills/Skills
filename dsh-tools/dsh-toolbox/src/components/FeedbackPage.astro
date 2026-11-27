@@ -1,0 +1,114 @@
+---
+import { TOOLS } from '../lib/content.mjs';
+const { lang = 'en' } = Astro.props;
+const zh = lang === 'zh';
+const tools = TOOLS.map((t) => ({ slug: t.slug, name: t.name }));
+const t = zh
+  ? {
+      h1: '反馈与报错',
+      lede: '选一个工具，写清你点了什么、看到什么、期望什么。提交会跳到 GitHub，用你的账号发一个 issue；这个站没有后端，也不收集任何表单数据。',
+      tool: '哪个工具',
+      kind: '哪一类',
+      kinds: ['结果不对', '页面上的事实错了', '缺功能', '排版或链接坏了', '其它'],
+      actual: '你看到了什么',
+      actualHint: '贴原文、数字或截图说明。只写「不能用」没法修。',
+      expected: '你期望什么',
+      expectedHint: '选填，但这是判断「工具错还是期望错」最快的一条。',
+      submit: '在 GitHub 上提交',
+      note: '需要有 GitHub 账号。提交前会打开一个新 issue，内容已经填好，你可以再改。',
+      direct: '不想用这个表单？直接打开 GitHub 的反馈页',
+    }
+  : {
+      h1: 'Feedback and bug reports',
+      lede: 'Pick a tool, then say what you did, what you saw and what you expected. Submitting opens a GitHub issue under your account; this site has no backend and stores nothing you type here.',
+      tool: 'Which tool',
+      kind: 'What kind',
+      kinds: ['Wrong result', 'A fact on the page is wrong', 'Missing feature', 'Broken layout or link', 'Something else'],
+      actual: 'What you saw',
+      actualHint: 'The exact text or number, or a screenshot. “It does not work” cannot be acted on.',
+      expected: 'What you expected',
+      expectedHint: 'Optional, but it is the fastest way to tell whether the tool or the expectation is wrong.',
+      submit: 'Open a GitHub issue',
+      note: 'A GitHub account is needed. The issue opens with the text filled in; edit it before submitting if you like.',
+      direct: 'Prefer GitHub’s own form? Open the feedback repository',
+    };
+---
+<h1>{t.h1}</h1>
+<p class="lede">{t.lede}</p>
+
+<form class="feedback-form" data-feedback-form>
+  <div class="field">
+    <label for="fb-tool">{t.tool}</label>
+    <select id="fb-tool" name="tool">
+      {tools.map((tool) => (
+        <option value={tool.name}>{tool.name}</option>
+      ))}
+      <option value={zh ? '指南或报错页' : 'A guide or error page'}>{zh ? '指南或报错页' : 'A guide or error page'}</option>
+      <option value={zh ? '站点本身' : 'The site itself'}>{zh ? '站点本身' : 'The site itself'}</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="fb-kind">{t.kind}</label>
+    <select id="fb-kind" name="kind">
+      {t.kinds.map((kind) => <option value={kind}>{kind}</option>)}
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="fb-actual">{t.actual}</label>
+    <textarea id="fb-actual" name="actual" rows="4"></textarea>
+    <p class="field-hint">{t.actualHint}</p>
+  </div>
+
+  <div class="field">
+    <label for="fb-expected">{t.expected}</label>
+    <textarea id="fb-expected" name="expected" rows="3"></textarea>
+    <p class="field-hint">{t.expectedHint}</p>
+  </div>
+
+  <button type="submit">{t.submit}</button>
+  <p class="field-hint">{t.note}</p>
+  <p class="field-hint">
+    <a href="https://github.com/FindSomeSkills/dshtoolbox-feedback/issues/new?template=feedback.yml&labels=feedback" target="_blank" rel="noopener noreferrer">{t.direct}</a>
+  </p>
+</form>
+
+<script is:inline>
+  (() => {
+    const form = document.querySelector('[data-feedback-form]');
+    if (!form) return;
+    const params = new URLSearchParams(location.search);
+    const prefill = params.get('tool');
+    if (prefill) {
+      const select = form.querySelector('select[name="tool"]');
+      const match = [...select.options].find((o) => o.value.toLowerCase().includes(prefill.toLowerCase()));
+      if (match) select.value = match.value;
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const tool = form.querySelector('select[name="tool"]').value;
+      const kind = form.querySelector('select[name="kind"]').value;
+      const actual = form.querySelector('textarea[name="actual"]').value.trim();
+      const expected = form.querySelector('textarea[name="expected"]').value.trim();
+      const url = new URL('https://github.com/FindSomeSkills/dshtoolbox-feedback/issues/new');
+      url.searchParams.set('title', `[${tool}] ${kind}`);
+      url.searchParams.set('labels', 'feedback');
+      const body = [
+        `**Tool:** ${tool}`,
+        `**Kind:** ${kind}`,
+        '',
+        '**What I saw**',
+        actual || '_not filled in_',
+        '',
+        '**What I expected**',
+        expected || '_not filled in_',
+        '',
+        `**Page:** ${location.href}`,
+        `**Browser:** ${navigator.userAgent}`,
+      ].join('\n');
+      url.searchParams.set('body', body);
+      window.open(url.toString(), '_blank', 'noopener');
+    });
+  })();
+</script>

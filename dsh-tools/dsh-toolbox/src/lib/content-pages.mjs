@@ -6,9 +6,19 @@ export const COPY_PAGES = {
     homeExtra: {
       demoCta: 'See a sample result →',
       outcomes: {
+        'dsh-todo-bar': {
+          outcome: 'Drag it anywhere and it stays there, with today scheduled tasks in the same card',
+          demo: '/plugins/dsh-todo-bar/',
+          demoLabel: 'See how it works →',
+        },
         'sync-hub': {
           outcome: 'Same list on both machines after a sync that reports success',
           demo: '/sync-hub/',
+          demoLabel: 'How it works →',
+        },
+        handoff: {
+          outcome: 'The session opens on the other machine with its history, and the original file never changed',
+          demo: '/tools/handoff/',
           demoLabel: 'How it works →',
         },
         'zstd-frame-inspector': {
@@ -30,6 +40,11 @@ export const COPY_PAGES = {
         'skill-load-audit': {
           outcome: 'Skills ranked by context cost, archive the heavy ones first',
           demo: '/tools/skill-load-audit/?demo=1',
+        },
+        'dsh-prompt-pocket': {
+          outcome: '**Auto-synced across any number of machines**: Ctrl+Shift+S keeps the draft, a click puts it back at the caret',
+          demo: '/plugins/dsh-prompt-pocket/',
+          demoLabel: 'See how it works →',
         },
         'deai-kit': {
           outcome: 'Lines that read like a template, each with a fix',
@@ -185,9 +200,19 @@ export const COPY_PAGES = {
     homeExtra: {
       demoCta: '看示例结果 →',
       outcomes: {
+        'dsh-todo-bar': {
+          outcome: '拖到哪就待在哪，今天的自动化任务和手写清单在同一张卡里',
+          demo: '/zh/plugins/dsh-todo-bar/',
+          demoLabel: '看怎么用 →',
+        },
         'sync-hub': {
           outcome: '同步成功后两台机器同一份列表，冲突时留副本',
           demo: '/zh/sync-hub/',
+          demoLabel: '看怎么用 →',
+        },
+        handoff: {
+          outcome: '会话在另一台打开、历史都在，原文件一个字节没变',
+          demo: '/zh/tools/handoff/',
           demoLabel: '看怎么用 →',
         },
         'zstd-frame-inspector': {
@@ -209,6 +234,11 @@ export const COPY_PAGES = {
         'skill-load-audit': {
           outcome: '按上下文占用给技能排名，先归档重的',
           demo: '/zh/tools/skill-load-audit/?demo=1',
+        },
+        'dsh-prompt-pocket': {
+          outcome: '**多少台机器都自动同步**：Ctrl+Shift+S 存草稿，点一条插回光标处',
+          demo: '/zh/plugins/dsh-prompt-pocket/',
+          demoLabel: '看怎么用 →',
         },
         'deai-kit': {
           outcome: '哪几行像模板，每处配一句改法',

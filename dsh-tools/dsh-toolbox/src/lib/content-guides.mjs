@@ -2,8 +2,17 @@
 // npm registry 上的 @deepseek-ai/dsh 元数据（engines / dist-tags）。没有引用未经核实的文档。
 
 import { MORE_GUIDES } from './content-guides-more.mjs';
+import { HANDOFF_GUIDE } from './content-guide-handoff.mjs';
+import { SYNC_HUB_GUIDE } from './content-sync-guide.mjs';
+import { MCP_GUIDE } from './content-guides-mcp.mjs';
+import { SKILLS_GUIDE } from './content-guides-skills.mjs';
+import { SUBAGENT_GUIDE } from './content-guides-subagent.mjs';
+import { TODO_BAR_PAGE } from './content-plugin-todo-bar.mjs';
+import { PROMPT_STASH_PAGE } from './content-plugin-prompt-stash.mjs';
+import { SEAM_PAGE } from './content-seams.mjs';
 
 export const GUIDES = {
+  'guides/handoff': HANDOFF_GUIDE,
   'guides/what-is-deepseek-harness': {
     en: {
       title: 'What Is DeepSeek Harness — the dsh CLI explained',
@@ -12,7 +21,7 @@ export const GUIDES = {
       cite: 'DeepSeek Harness is the Node command line tool `dsh`: it boots a profile of layered plugins and runs agent sessions on your machine.',
       lead: [
         'DeepSeek Harness is the program behind the `dsh` command. It runs an agent loop on your own machine, keeps each conversation in a session file on disk, and is assembled from plugins rather than shipped as one fixed binary.',
-        'The npm package is `@deepseek-ai/dsh`. Its `bin` entry is `dsh`, and it declares Node.js 24.9.0 or newer. At the time of writing the published versions are 0.2.2-rc.1 (`latest`), 0.2.2-rc.3 (`next`) and 0.2.2-alpha.3 (`alpha`).',
+        'The npm package is `@deepseek-ai/dsh`. Its `bin` entry is `dsh`, and it declares Node.js 24.9.0 or newer. On 2026-11-21 the published tags are `latest` and `next` at 0.2.2-rc.5, and `alpha` at 0.2.2-alpha.3.',
         'Three names for one thing: the npm package is @deepseek-ai/dsh, the command is dsh, and people shorten it to DSH in issues, posts and plugin docs. If you searched for dsh or DSH, this is the page.',
       ],
       sections: [
@@ -40,7 +49,7 @@ export const GUIDES = {
       ],
       faq: [
         { q: 'Is DeepSeek Harness the same as the DeepSeek chat app?', a: 'No. The chat app is a hosted product. DeepSeek Harness is a local command line tool that runs agent sessions on your machine and stores them in your own `~/.dsh` directory.' },
-        { q: 'Do I need Node.js?', a: 'Yes. The package declares Node.js 24.9.0 or newer. There is no standalone installer that avoids Node.' },
+        { q: 'Do I need Node.js?', a: 'For the npm install, yes: the package requires Node.js 24.9.0 or newer. The desktop application ships its own runtime, so installing it does not ask you to install Node first — the desktop app downloads from deepseek.com as a macOS (Apple silicon, macOS 13 or later) or Windows x64 installer.' },
         { q: 'What does the web profile do?', a: '`dsh web` serves the browser UI from your machine. It accepts `--port`, `--host`, `--no-open`, `--public-url` and optional TLS certificate flags.' },
         { q: 'Where are sessions stored?', a: 'Under `$DSH_HOME/sessions/`, as `session*.jsonl.zstd`. The session list is a separate index in `storages/workspace.json`.' },
       ],
@@ -53,7 +62,7 @@ export const GUIDES = {
       cite: 'DeepSeek Harness 就是 `dsh` 这个 Node 命令行工具：它启动一组分层的插件（profile），在本机跑 agent 会话。',
       lead: [
         'DeepSeek Harness 是 `dsh` 命令背后的程序。它在本机跑 agent 循环，把每段对话存成磁盘上的会话文件，本体由插件拼成，而不是一个固定的二进制。',
-        'npm 包名是 `@deepseek-ai/dsh`，`bin` 指向 `dsh`，要求 Node.js 24.9.0 或更高版本。目前发布版本：0.2.2-rc.1（latest）、0.2.2-rc.3（next）、0.2.2-alpha.3（alpha）。',
+        'npm 包名是 `@deepseek-ai/dsh`，`bin` 指向 `dsh`，要求 Node.js 24.9.0 或更高版本。截至 2026-11-21，`latest` 与 `next` 都是 0.2.2-rc.5，`alpha` 是 0.2.2-alpha.3。',
         '它在群里和帖子里常被简写成 dsh 或 DSH，指的是同一个东西。',
       ],
       sections: [
@@ -81,7 +90,7 @@ export const GUIDES = {
       ],
       faq: [
         { q: 'DeepSeek Harness 和 DeepSeek 的聊天应用是一回事吗？', a: '不是。聊天应用是托管服务。DeepSeek Harness 是本机命令行工具，会话跑在你自己的机器上，存在你自己的 `~/.dsh` 目录里。' },
-        { q: '需要装 Node.js 吗？', a: '需要。这个包要求 Node.js 24.9.0 或更高版本，没有绕开 Node 的独立安装包。' },
+        { q: '需要装 Node.js 吗？', a: '用 npm 装就需要：这个包要求 Node.js 24.9.0 或更高。桌面应用自带运行时，装它不必先装 Node——桌面版在官网直接下载：macOS（Apple 芯片，macOS 13 或更高）与 Windows x64 安装包。' },
         { q: 'web profile 是做什么的？', a: '`dsh web` 从本机提供浏览器界面，支持 `--port`、`--host`、`--no-open`、`--public-url` 和可选的 TLS 证书参数。' },
         { q: '会话存在哪？', a: '在 `$DSH_HOME/sessions/` 下，文件名是 `session*.jsonl.zstd`。会话列表是另一个文件 `storages/workspace.json`。' },
       ],
@@ -96,10 +105,48 @@ export const GUIDES = {
       h1: 'Install DeepSeek Harness',
       cite: 'Install with `npm install -g @deepseek-ai/dsh` on Node.js 24.9.0 or newer, then run `dsh web` to open the browser UI.',
       lead: [
-        'One npm package, one global command. The rest is Node version and a profile directory that fills itself in on first run.',
+        'Two install paths exist: the desktop application and the command line package. This page covers the command line one; the desktop section below says where it stands.',
         'The package declares Node.js 24.9.0 or newer. Check with `node --version` before you start; an older Node fails at install time with an `EBADENGINE` warning and usually at boot with a syntax error.',
       ],
       sections: [
+        {
+          h: 'Two install paths',
+          p: [
+            'DeepSeek Harness reaches users two ways, and they do not overlap: a desktop application, and a command line package.',
+            'Desktop: download the installer from deepseek.com — [macOS, Apple silicon, macOS 13 or later](https://download.deepseek.com/desktop/dsh-latest-macos-arm64.dmg) or [Windows x64](https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe), both listed under DeepSeek Harness for desktop on the [download page](https://www.deepseek.com/en/download/). The Electron source lives under apps/desktop in the repository; the GitHub Releases page lists prerelease tags only, with no files attached, so builds for your own use follow the [desktop README](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md).',
+            'Command line: `npm install -g @deepseek-ai/dsh` on Node.js 24.9.0 or newer. The rest of this page covers that path.',
+            'If you need a working setup today, take the command line path. The desktop app is a shell around the same web UI and the same profiles; the desktop installer ships its own runtime, so Node is only a requirement for the command line path.',
+          ],
+        },
+        {
+          h: 'The npm package, if that is what you searched for',
+          p: [
+            'The command line package is `@deepseek-ai/dsh`. One global install gives you the `dsh` command, the profile scaffolding, and the plugin manager — the desktop app is a separate download with its own runtime.',
+            'Install it globally, check the version, upgrade with the same command, remove it with `npm uninstall -g @deepseek-ai/dsh`. A local install is not the supported shape: profiles live outside `node_modules`, under `$DSH_HOME/profiles`, so a per-project install still writes profiles where the global one would.',
+            'Installing this package does not create a `desktop` profile. If you see a refusal about that profile name, the command line is being pointed at the desktop app’s profile by mistake.',
+          ],
+          code: 'npm install -g @deepseek-ai/dsh\ndsh --version',
+        },
+        {
+          h: 'No matching version found — npm ERR! code ETARGET',
+          p: [
+            'npm prints ETARGET when the version it was asked for does not exist in the registry it queried. Nothing was installed, so nothing on disk changed.',
+            'Work through these in order. The first three are read-only.',
+            '1. Package name. The CLI is `@deepseek-ai/dsh`. Names such as `deepseek-harness`, `dsh` or `@deepseek-ai/dsh-cli` resolve to different packages or to nothing at all.',
+            '2. Registry. `npm config get registry` should print the registry you expect. A mirror that has not synced the package answers with the same ETARGET as a version that was never published.',
+            '3. Versions and tags. `npm view @deepseek-ai/dsh dist-tags --json` shows what `latest`, `next` and `alpha` point at; `npm view @deepseek-ai/dsh versions --json` lists every published version. On 2026-11-21 latest and next both point at 0.2.2-rc.5, which is a prerelease number, and alpha points at 0.2.2-alpha.3.',
+            '4. The version you asked for. A pinned install such as `@deepseek-ai/dsh@0.2.1` fails when that exact version was never published. Prefer a tag over a remembered number.',
+            '5. Retry with the tag, not a pin:',
+          ],
+          code: 'npm config get registry\nnpm view @deepseek-ai/dsh dist-tags --json\nnpm view @deepseek-ai/dsh versions --json\nnpm install -g @deepseek-ai/dsh@latest',
+        },
+        {
+          h: 'ETARGET is not the only install failure',
+          p: [
+            'Four messages look alike and need different actions. ETARGET means the version does not exist. EBADENGINE means the Node version is below 24.9.0. A download that hangs with no version message is a network or registry problem. `dsh: command not found` after a successful install means the global prefix is not on PATH.',
+            'Identify which one you have before changing anything.',
+          ],
+        },
         {
           h: 'Windows',
           p: [
@@ -148,10 +195,48 @@ export const GUIDES = {
       h1: 'DeepSeek Harness 安装',
       cite: '在 Node.js 24.9.0 或更高版本上执行 `npm install -g @deepseek-ai/dsh`，然后 `dsh web` 打开浏览器界面。',
       lead: [
-        '一个 npm 包，一条全局命令。剩下要注意的只有 Node 版本，和首次运行时自己填好的 profile 目录。',
+        '安装有两条路径：桌面应用和命令行包。这页讲命令行那条；桌面版的情况在下面的小节里写清楚了。',
         '这个包要求 Node.js 24.9.0 或更高。装之前先 `node --version`；版本低了会在安装时给出 `EBADENGINE` 警告，启动时通常直接报语法错误。',
       ],
       sections: [
+        {
+          h: '你说的 npm 包是哪一个',
+          p: [
+            '命令行包叫 `@deepseek-ai/dsh`。全局装一次，`dsh` 命令、profile 脚手架、插件管理都齐了；桌面应用是另一个下载，带自己的运行时。',
+            '全局安装、查版本、升级都用同一条命令，卸载是 `npm uninstall -g @deepseek-ai/dsh`。装在某个项目里不是受支持的做法：profile 不在 `node_modules` 里，而在 `$DSH_HOME/profiles` 下，项目内安装照样写到那儿，只是命令只在那个目录里能用。',
+            '装这个包不会创建 `desktop` profile。如果遇到「这个 profile 归桌面应用管」的拒绝，说明命令行被指到了桌面应用的 profile 上。',
+          ],
+          code: 'npm install -g @deepseek-ai/dsh\ndsh --version',
+        },
+        {
+          h: '两条安装路径',
+          p: [
+            'DeepSeek Harness 有两条安装路径，互不重叠：桌面应用，和命令行包。',
+            '桌面版：安装包从官网下载——[macOS（Apple 芯片，macOS 13 或更高）](https://download.deepseek.com/desktop/dsh-latest-macos-arm64.dmg) 或 [Windows x64](https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe)，都在 [下载页](https://www.deepseek.com/download/) 的 DeepSeek Harness 桌面版区块。Electron 源码在仓库的 apps/desktop 下；GitHub Releases 页只有预发布 tag、没有附带文件，自己构建按 [桌面版说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md) 走。',
+            '命令行：在 Node.js 24.9.0 或更高版本上执行 `npm install -g @deepseek-ai/dsh`。这页后面讲的是这条路。',
+            '现在就要能用的环境，先走命令行。桌面应用是同一套网页界面和同一批 profile 的外壳，桌面安装包自带运行时，Node 只是命令行那条路的要求。',
+          ],
+        },
+        {
+          h: '报错原文：No matching version found，npm ERR! code ETARGET',
+          p: [
+            'npm 在查询的源里找不到你要求的版本时，会报 ETARGET。这时候什么都没装上，磁盘上没有改动。',
+            '按顺序做下面五步，前三步只读。',
+            '1. 包名。命令行包是 `@deepseek-ai/dsh`。写成 `deepseek-harness`、`dsh` 或 `@deepseek-ai/dsh-cli`，指向的是别的包，或者根本不存在。',
+            '2. 源。`npm config get registry` 打印的应该是你预期的源。没同步这个包的镜像，给的报错和“版本不存在”一模一样。',
+            '3. 版本与标签。`npm view @deepseek-ai/dsh dist-tags --json` 看 `latest`、`next`、`alpha` 各指向哪个版本；`npm view @deepseek-ai/dsh versions --json` 列出所有已发布版本。截至 2026-11-21，latest 与 next 都指向 0.2.2-rc.5（本身就是预发布号），alpha 指向 0.2.2-alpha.3。',
+            '4. 你要求的那个版本。写死 `@deepseek-ai/dsh@0.2.1` 这类版本号，一旦那个版本从没发布过就会失败。用标签，不要凭记忆写版本号。',
+            '5. 用标签重试：',
+          ],
+          code: 'npm config get registry\nnpm view @deepseek-ai/dsh dist-tags --json\nnpm view @deepseek-ai/dsh versions --json\nnpm install -g @deepseek-ai/dsh@latest',
+        },
+        {
+          h: 'ETARGET 不是唯一的安装失败',
+          p: [
+            '四种提示看着像，处理方式完全不同。ETARGET 是版本不存在；EBADENGINE 是 Node 低于 24.9.0；下载卡住又没有版本提示，是网络或源的问题；装完提示 `dsh: command not found`，是全局前缀不在 PATH 里。',
+            '先确定自己遇到的是哪一种，再动手。',
+          ],
+        },
         {
           h: 'Windows',
           p: [
@@ -312,6 +397,7 @@ export const GUIDES = {
       lead: [
         'If you typed \`dsh desktop\` and got an error, that is not a missing install. The name is taken by the Electron application, and the launcher refuses boot and config-dump requests for it on purpose.',
         'There are two different things people mean by "desktop": an Electron app that wraps the same runtime, and the browser UI that ships inside the CLI. Only one of them starts from the npm package.',
+        'For the installers, jump to "Where the desktop application stands" — both links are there. Read on if you want to know why the profile name collides first.',
       ],
       sections: [
         {
@@ -329,18 +415,25 @@ export const GUIDES = {
           ],
         },
         {
+          h: 'Where the desktop application stands',
+          p: [
+            'The Electron app is real and lives in the repository under apps/desktop, with packaging and release documents of its own. The official site publishes installers: [macOS, Apple silicon, macOS 13 or later](https://download.deepseek.com/desktop/dsh-latest-macos-arm64.dmg) and [Windows x64](https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe). The repository Releases page carries no files, so the download lives on deepseek.com under DeepSeek Harness for desktop.',
+            'If you need the desktop shell today, the build steps are in the [desktop README](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md); if you need to work now, `dsh web` gives you the same sessions in a browser tab.',
+          ],
+        },
+        {
           h: 'What to run instead',
           p: [
             'Start the browser UI on the default port, or pin one and skip the auto-open:',
           ],
-          code: 'dsh web\ndash web --port 8080 --no-open',
+          code: 'dsh web\ndsh web --port 8080 --no-open',
         },
         {
           h: 'If you need to inspect what the profile actually composes',
           p: [
             'Use a real shipped profile name. \`desktop\` will refuse; \`web\` works:',
           ],
-          code: 'dsh --profile web --dump-config\ndash --profile web --dump-config-schema',
+          code: 'dsh --profile web --dump-config\ndsh --profile web --dump-config-schema',
         },
       ],
       faq: [
@@ -357,6 +450,7 @@ export const GUIDES = {
       cite: '\`desktop\` 是保留的 profile 名：Electron 应用占用它，所以命令行会拒绝 \`dsh desktop\`。随 CLI 出货的是 web、headless、sdk、sdk-minimal、acp。',
       lead: [
         '敲 \`dsh desktop\` 报错，不是没装好。这个名字归 Electron 应用所有，启动器对它的 boot 与配置导出请求一律拒绝。',
+        '要安装包直接跳到「桌面应用现在是什么状态」一节，两个链接都在那里；想先搞清名字为什么冲突，往下读。',
         '大家说的“桌面版”其实是两样东西：一个是包着同一套运行时的 Electron 应用，一个是 CLI 自带的浏览器界面。npm 包里只能启动后者。',
       ],
       sections: [
@@ -375,14 +469,21 @@ export const GUIDES = {
           ],
         },
         {
+          h: '桌面应用现在是什么状态',
+          p: [
+            'Electron 应用确实存在，在仓库的 apps/desktop 下，自带打包与发布文档。官网直接提供安装包：[macOS（Apple 芯片，macOS 13 或更高）](https://download.deepseek.com/desktop/dsh-latest-macos-arm64.dmg) 与 [Windows x64](https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe)。仓库的 Releases 页没有文件，下载入口在官网的 DeepSeek Harness 桌面版区块。',
+            '今天就要桌面外壳，构建步骤在 [桌面版说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md)；现在就要干活，`dsh web` 在浏览器标签里给你同一批会话。',
+          ],
+        },
+        {
           h: '那该跑什么',
           p: ['起默认端口的浏览器界面，或者固定端口并跳过自动打开：'],
-          code: 'dsh web\ndash web --port 8080 --no-open',
+          code: 'dsh web\ndsh web --port 8080 --no-open',
         },
         {
           h: '想看清 profile 到底合成成什么样',
           p: ['用真实存在的 profile 名。\`desktop\` 会被拒绝，\`web\` 可以：'],
-          code: 'dsh --profile web --dump-config\ndash --profile web --dump-config-schema',
+          code: 'dsh --profile web --dump-config\ndsh --profile web --dump-config-schema',
         },
       ],
       faq: [
@@ -390,10 +491,9 @@ export const GUIDES = {
         { q: '能把自己的 profile 改名成 desktop 吗？', a: '不能。这个名字是保留的，boot 与配置导出请求都会被拒绝，复制模板时换个名字。' },
         { q: '\`dsh web\` 和桌面应用是同一个界面吗？', a: '是同一套运行时的浏览器界面。会话、\`$DSH_HOME\` 和 profile 模型都一样，只有窗口不一样。' },
       ],
-      related: ['guides/what-is-deepseek-harness', 'guides/cli', 'guides/install'],
     },
   },
 };
 
-Object.assign(GUIDES, MORE_GUIDES);
+Object.assign(GUIDES, SYNC_HUB_GUIDE, MORE_GUIDES, MCP_GUIDE, SKILLS_GUIDE, SUBAGENT_GUIDE, TODO_BAR_PAGE, PROMPT_STASH_PAGE, SEAM_PAGE);
 

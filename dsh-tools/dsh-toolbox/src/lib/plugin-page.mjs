@@ -3,9 +3,10 @@ import { PLUGINS } from './content-plugins.mjs';
 import { PLUGIN_DETAILS } from './content-plugin-details.mjs';
 import { LIBRARY } from './library-pages.mjs';
 import { COMMUNITY } from './content-community.mjs';
+import PLUGIN_FACTS from './plugin-facts.json' with { type: 'json' };
 
 const KIND_LABEL = {
-  bundle: { en: 'profile bundle', zh: 'profile bundle' },
+  bundle: { en: 'profile bundle', zh: '配置包' },
   seam: { en: 'capability seam', zh: '能力 seam' },
   backend: { en: 'sandbox backend', zh: '沙箱后端' },
   library: { en: 'shared library', zh: '公共库' },
@@ -112,6 +113,25 @@ export function pluginPage(slug, lang) {
       { h: zh ? '移除或换掉它，什么会坏' : 'What breaks if you remove or replace it', p: [detail.breaks] },
       { h: zh ? '容易被混淆的那个包' : 'The package it gets confused with', p: [detail.confused] },
     );
+  }
+
+  const f = PLUGIN_FACTS[p.pkg];
+  if (f && f.version) {
+    const rows = [];
+    const size = f.unpacked ? (f.unpacked > 1024 ? Math.round(f.unpacked / 1024) + ' KB' : f.unpacked + ' B') : null;
+    const date = f.published ? f.published.slice(0, 10) : null;
+    if (zh) {
+      rows.push('npm 上的最新版本 ' + f.version + (date ? '，发布于 ' + date : '') + '。');
+      if (size) rows.push('解包体积 ' + size + '，直接依赖 ' + f.deps + ' 个。');
+      if (f.weekly !== null) rows.push('上周从 npm 下载 ' + f.weekly.toLocaleString('en-US') + ' 次。');
+      rows.push('这些数字是构建时从 npm registry 拉的，页面不会自己更新；要看实时值去 npm 包页。');
+    } else {
+      rows.push('Latest on npm is ' + f.version + (date ? ', published ' + date : '') + '.');
+      if (size) rows.push('Unpacked ' + size + ', with ' + f.deps + ' direct dependencies.');
+      if (f.weekly !== null) rows.push(f.weekly.toLocaleString('en-US') + ' downloads from npm last week.');
+      rows.push('These numbers were pulled from the npm registry at build time; the page does not refresh itself.');
+    }
+    sections.push({ h: zh ? '这个包的事实' : 'Facts for this package', p: rows });
   }
 
   const lead = zh

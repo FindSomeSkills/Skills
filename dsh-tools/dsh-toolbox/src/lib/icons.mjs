@@ -6,6 +6,8 @@ export const ICONS = {
   'context-budget': '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><path d="M4 20h16"/>',
   'session-index-doctor': '<path d="M4 5h10"/><path d="M4 11h7"/><path d="M4 17h5"/><circle cx="17" cy="16" r="4"/><path d="M20 19l2 2"/>',
   'skill-load-audit': '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
+  'dsh-prompt-stash': '<rect x="4" y="4" width="14" height="16" rx="3"/><path d="M8 9h6"/><path d="M8 13h4"/><path d="M19 12h3"/>',
+  handoff: '<rect x="4" y="6" width="7" height="12" rx="2"/><rect x="13" y="6" width="7" height="12" rx="2"/><path d="M11 12h2"/><path d="M9.5 9.5 11 12l-1.5 2.5"/><path d="M14.5 9.5 13 12l1.5 2.5"/>',
   'deai-kit': '<path d="M4 6h10"/><path d="M4 12h8"/><path d="M4 18h6"/><path d="M15 15l3 3 5-5"/>',
 };
 

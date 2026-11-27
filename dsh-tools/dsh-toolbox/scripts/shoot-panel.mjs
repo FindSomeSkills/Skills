@@ -1,0 +1,20 @@
+import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+
+const out = process.argv[2] || 'C:/tmp/panel';
+const log = readFileSync('C:/Users/LIUY/AppData/Local/dsh21/web.log', 'utf8');
+const m = [...log.matchAll(/http:\/\/127\.0\.0\.1:2081\/\?token=([A-Za-z0-9._~-]+)/g)].pop();
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 2, colorScheme: 'dark' });
+const page = await context.newPage();
+await page.goto('http://127.0.0.1:2081/?token=' + m[1], { waitUntil: 'networkidle' });
+await page.waitForTimeout(2500);
+const pill = page.locator('[data-dsh-prompt-stash="pill"]');
+await pill.click({ force: true });
+await page.waitForTimeout(1200);
+const panel = page.locator('[data-dsh-prompt-stash="panel"]');
+const box = await panel.boundingBox();
+await page.screenshot({ path: `${out}.png`, clip: { x: box.x - 10, y: box.y - 10, width: box.width + 20, height: box.height + 20 } });
+const footer = await page.evaluate(() => document.querySelector('[data-dsh-prompt-stash="panel"]').innerText.split('\n').slice(-3).join(' | '));
+console.log('saved', `${out}.png`, '| footer:', footer);
+await browser.close();

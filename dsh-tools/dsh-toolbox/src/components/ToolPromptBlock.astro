@@ -1,0 +1,42 @@
+---
+import { TOOL_PROMPTS } from '../lib/tool-prompts.mjs';
+import { TOOLS } from '../lib/content.mjs';
+
+const { slug, lang = 'en' } = Astro.props;
+const data = TOOL_PROMPTS[slug];
+const zh = lang === 'zh';
+const d = data ? (data[lang] ?? data.en) : null;
+const SLUG_BY_PAGE = {
+  zstd: 'zstd-frame-inspector',
+  budget: 'context-budget',
+  purge: 'session-purge',
+  doctor: 'session-index-doctor',
+  skills: 'skill-load-audit',
+  kit: 'deai-kit',
+};
+const toolSlug = SLUG_BY_PAGE[slug] ?? slug;
+const name = TOOLS.find((t) => t.slug === toolSlug)?.name ?? slug;
+// 浏览器工具与命令行工具的开场/收尾不同：后者要装、要升级
+const isCli = d?.mode === 'cli';
+const prompt = d
+  ? (zh
+      ? [
+          isCli ? `帮我在本机装好「${name}」并验一遍：${d.url}` : `帮我用「${name}」这个页面：${d.url}`,
+          ...d.steps.map((s, i) => `${i + 1}. ${s}`),
+          d.closing ?? '页面不需要安装，打开就是最新版本。把结果贴给我，不要自己编数字。',
+        ]
+      : [
+          isCli ? `Install ${name} on this machine and verify it: ${d.url}` : `Use the ${name} page: ${d.url}`,
+          ...d.steps.map((s, i) => `${i + 1}. ${s}`),
+          d.closing ?? 'Nothing to install; the page is always current. Paste the result back to me and do not invent numbers.',
+        ]).join('\n')
+  : '';
+---
+{d && (
+  <section class="tool-prompt">
+    <h2>{zh ? (isCli ? '用一段提示词装好它' : '用一段提示词调用它') : (isCli ? 'Install it with one prompt' : 'Call it with one prompt')}</h2>
+    <p>{d.note}</p>
+    <p>{zh ? '把这段发给 DSH，或者发给同事：' : 'Paste this into DSH, or send it to a colleague:'}</p>
+    <pre><code>{prompt}</code></pre>
+  </section>
+)}

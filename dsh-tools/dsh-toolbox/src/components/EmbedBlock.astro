@@ -1,0 +1,108 @@
+---
+const { lang, slug, title } = Astro.props;
+const origin = 'https://www.dshtoolbox.com';
+const src = `${origin}/${slug}/?embed=1`;
+const snippet = `<iframe src="${src}" width="100%" height="620" loading="lazy" style="border:0" title="${title}"></iframe>`;
+const t =
+  lang === 'zh'
+    ? {
+        h: '把这个工具嵌到你的页面',
+        p: '一行 iframe。放教程、放文档、放自己的站都行，不需要申请，也没有脚本要加载。',
+        copy: '复制代码',
+        done: '已复制',
+        note: '工具本身在浏览器里跑，嵌进去和在这页上用的是同一份。',
+      }
+    : {
+        h: 'Embed this tool',
+        p: 'One iframe. Put it in a tutorial, a doc page or your own site — no signup, no script tag.',
+        copy: 'Copy the code',
+        done: 'Copied',
+        note: 'The tool runs in the browser, so an embed behaves exactly like this page.',
+      };
+---
+<section class="embed-block" data-embed-block>
+  <h2>{t.h}</h2>
+  <p>{t.p}</p>
+  <pre class="embed-code"><code>{snippet}</code></pre>
+  <div class="embed-actions">
+    <button type="button" class="embed-copy" data-copy-embed data-done={t.done}>{t.copy}</button>
+    <span class="embed-note">{t.note}</span>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-copy-embed]').forEach((btn) => {
+      const label = btn.textContent;
+      btn.addEventListener('click', async () => {
+        const block = btn.closest('[data-embed-block]');
+        const code = block && block.querySelector('code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code.textContent || '');
+          btn.textContent = btn.dataset.done || label;
+          setTimeout(() => {
+            btn.textContent = label;
+          }, 1400);
+        } catch {
+          /* clipboard blocked: the snippet stays selectable */
+        }
+      });
+    });
+  })();
+</script>
+
+<style>
+  .embed-block {
+    margin: 32px 0 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule, rgba(127, 127, 127, 0.2));
+  }
+  .embed-block h2 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+  }
+  .embed-block p {
+    margin: 0 0 12px;
+    color: var(--muted, #666);
+  }
+  .embed-code {
+    margin: 0 0 12px;
+    padding: 12px 12px;
+    overflow-x: auto;
+    border: 1px solid var(--rule, rgba(127, 127, 127, 0.2));
+    border-radius: 6px;
+    background: var(--code-bg, rgba(127, 127, 127, 0.06));
+    font-size: 12.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .embed-code code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .embed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .embed-copy {
+    padding: 8px 12px;
+    border: 1px solid var(--rule, rgba(127, 127, 127, 0.3));
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .embed-copy:hover {
+    border-color: var(--accent, #4a6cf7);
+    color: var(--accent, #4a6cf7);
+  }
+  .embed-note {
+    font-size: 13px;
+    color: var(--muted, #666);
+  }
+</style>

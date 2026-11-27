@@ -64,6 +64,36 @@ const t = COPY[lang].syncHub;
 <pre><code>{`git clone ${SITE.repo}.git dsh-skills
 cd dsh-skills/dsh-tools/dsh-sync-hub
 node src/hub/server.mjs`}</code></pre>
+{lang === 'zh' ? (
+  <>
+    <h2>用一段提示词跑起来</h2>
+    <p>Sync Hub 不是 DSH 插件，没有 npm 包：它是仓库里的一个可执行目录，跑起来就监听一个端口。<strong>不需要安装，需要的是把这几条命令按顺序执行。</strong> 不想自己敲就把下面这段发给 DSH，它会跑完并把输出贴回来。</p>
+    <pre><code>{`帮我把 DSH Sync Hub 跑起来，按顺序做，哪一步失败就停下把原文报给我：
+1. git clone https://github.com/FindSomeSkills/Skills.git dsh-skills
+2. cd dsh-skills/dsh-tools/dsh-sync-hub
+3. node src/hub/server.mjs   （记下它监听的地址，默认 7788）
+4. 生成一次性配对码：node src/agent/cli.mjs code --hub http://127.0.0.1:7788
+5. 另一台设备上用这个码配对：node src/agent/cli.mjs pair --hub http://<第一台的地址>:7788 --code <码> --name <设备名>
+6. 同步：node src/agent/cli.mjs sync --hub http://<第一台的地址>:7788 --home ~/.dsh
+先把第 3 步的输出和第 4 步的码贴给我，再继续。不要改 ~/.dsh 里的任何文件。`}</code></pre>
+    <p>没有版本号可查，更新就是拉仓库：<code>git -C dsh-skills pull</code>，然后重启 <code>node src/hub/server.mjs</code>。</p>
+  </>
+) : (
+  <>
+    <h2>Run it with one prompt</h2>
+    <p>Sync Hub is not a DSH plugin and has no npm package: it is a runnable directory in a repository that listens on a port. <strong>There is nothing to install; there are six commands to run in order.</strong> If you would rather not type them, paste this into DSH and have it report the output.</p>
+    <pre><code>{`Start DSH Sync Hub, in this order, and stop at the first failure with the exact error:
+1. git clone https://github.com/FindSomeSkills/Skills.git dsh-skills
+2. cd dsh-skills/dsh-tools/dsh-sync-hub
+3. node src/hub/server.mjs   (note the address it prints; 7788 by default)
+4. Create a one-time pairing code: node src/agent/cli.mjs code --hub http://127.0.0.1:7788
+5. On the other machine, pair with that code: node src/agent/cli.mjs pair --hub http://<first machine>:7788 --code <code> --name <device>
+6. Sync: node src/agent/cli.mjs sync --hub http://<first machine>:7788 --home ~/.dsh
+Paste the output of step 3 and the code from step 4 back to me before continuing. Do not modify anything under ~/.dsh.`}</code></pre>
+    <p>There is no version to check; updating means pulling: <code>git -C dsh-skills pull</code>, then restart <code>node src/hub/server.mjs</code>.</p>
+  </>
+)}
+<p><a class="btn-link" href={`${lang === 'zh' ? '/zh' : ''}/guides/sync-dsh-sessions/`}>{lang === 'zh' ? '读完整的上手文章：六条命令、同步什么、现在缺什么' : 'Read the full walkthrough: six commands, what moves, what is missing'}</a></p>
 <h2>{lang === 'zh' ? '使用手册' : 'User guide'}</h2>
 <div class="grid">
   <a class="card" href={`${SITE.syncHubBlob}/docs/USER_GUIDE.${lang === 'zh' ? 'zh-CN' : 'en'}.md`}>

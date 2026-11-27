@@ -5,7 +5,7 @@ export const EXTRA_COPY = {
       title: 'DeepSeek Harness Session Missing From List — Find the Gap',
       desc: 'Compare sessions/ against workspace.json and session_projcache.json in a DSH folder. Read-only; shows what is out of sync and the fix.',
       h1: 'Why a DeepSeek Harness session is missing from the list',
-      lede: 'In DSH a session file and a session list entry are two different things. When they disagree the symptom is always the same — “my session is gone”. This checks which side is missing what.',
+      lede: 'In DSH a session file and a session list entry are two different things. When they disagree the symptom is always the same — “my session is gone”. Three cases look identical from the outside: the file is gone, the file is on disk but the index has no entry, or the index is fine and the session still will not open. This page finds only the second one, and it reads the folder listing and the index files — never the payload bytes.',
 
       cite: 'Session Index Doctor is a browser page that finds DSH sessions which exist on disk but never appear in the session list.',
       pick: 'Choose your DSH data folder',
@@ -79,7 +79,7 @@ export const EXTRA_COPY = {
       title: 'DeepSeek Harness Skill Load Audit — What Costs Context',
       desc: 'Pick your skills folder: tokens each skill injects, which descriptions are copy-pasted, which skills are dead weight. Runs locally.',
       h1: 'Which DeepSeek Harness skill costs the most context',
-      lede: 'Every installed skill costs context before you use it. This measures the bill: resident cost (name + description) and full cost (the whole SKILL.md).',
+      lede: 'Every installed skill costs context before you use it. This estimates the bill: resident cost (name + description) and full cost (the whole SKILL.md). The numbers are character-based estimates, not the model tokenizer, and a big file is not automatically the one to remove — check whether you still use it first.',
 
       cite: 'Skill Load Audit is a browser page that ranks installed DSH skills by the context they cost before you use them.',
       pick: 'Choose your skills folder',
@@ -116,7 +116,7 @@ export const EXTRA_COPY = {
       title: 'dsh 技能占多少上下文（技能开销审计）',
       desc: '把 DSH 数据目录交给它，对比 sessions/ 与 storages/workspace.json、session_projcache.json，找出哪一边缺了什么。只读，不上传。',
       h1: '为什么 DeepSeek Harness 会话不在列表里',
-      lede: '在 DSH 里，「会话文件」和「会话列表条目」是两回事。两边不一致时症状永远是同一个——「我的会话不见了」。这里查的是哪一边缺了什么。',
+      lede: '在 DSH 里，「会话文件」和「会话列表条目」是两回事。两边不一致时症状永远是同一个——「我的会话不见了」。外表看是三种情况：文件真的没了、文件在但索引里没这一条、索引没问题但会话仍然打不开。这页只能查第二种，而且只读目录和索引文件，不打开会话内容。',
 
       cite: 'Session Index Doctor 是一个浏览器页面，找出那些在磁盘上存在、却永远不出现在会话列表里的 DSH 会话。',
       pick: '选择你的 DSH 数据目录',
@@ -190,7 +190,7 @@ export const EXTRA_COPY = {
       title: 'DeepSeek Harness 技能开销审计 — 谁最吃上下文',
       desc: '选技能目录，看每个技能注入多少 token：常驻成本（名字 + 描述）和全量成本（整个 SKILL.md），并标出哪些描述是复制粘贴。本地运行，不上传。',
       h1: '哪个 DeepSeek Harness 技能最吃上下文',
-      lede: '每个装上的技能，在你用它之前就在花上下文。这里把账算出来：常驻成本（名字 + 描述）和全量成本（整个 SKILL.md）。',
+      lede: '每个装上的技能，在你用它之前就在花上下文。这里估算这笔账：常驻成本（名字 + 描述）和全量成本（整个 SKILL.md）。数字按字符估算，不是模型的 tokenizer；文件大不等于该删，先看你还用不用它。',
 
       cite: 'Skill Load Audit 是一个浏览器页面，按上下文开销给已安装的 DSH 技能排名。',
       pick: '选择你的技能目录',

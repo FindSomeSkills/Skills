@@ -67,7 +67,16 @@ const labels = t.js ?? {};
         class="one-click-mail"
         href={`mailto:hello@dshtoolbox.com?subject=${encodeURIComponent(t.oneClickSubject)}&body=${encodeURIComponent(t.oneClickBody)}`}
       >{t.oneClickMailLabel}</a>
+      <a
+        class="btn-link one-click-gmail"
+        href={`https://mail.google.com/mail/?view=cm&fs=1&to=hello@dshtoolbox.com&su=${encodeURIComponent(t.oneClickSubject)}&body=${encodeURIComponent(t.oneClickBody)}`}
+        target="_blank"
+        rel="noopener"
+      >{t.gmailLabel}</a>
+      <span class="one-click-addr"><code>hello@dshtoolbox.com</code></span>
+      <button type="button" id="copyMail" class="btn-link one-click-copy" data-mail="hello@dshtoolbox.com">{t.copyMailLabel}</button>
     </p>
+    <p class="muted">{t.mailNote}</p>
   </section>
 
   <section>
@@ -107,7 +116,7 @@ const labels = t.js ?? {};
   <noscript><p set:html={inline(t.nojs)} /></noscript>
 </section>
 
-<script is:inline define:vars={{ noFiles: labels.noFiles ?? 'No session files found in that folder.', picking: labels.picking ?? 'Reading folder…', delComment: labels.delComment ?? '# delete these, relative to sessions/', baseMissing: t.baseMissing ?? labels.baseMissing ?? 'Fill in the folder path above to generate the commands.' }}>
+<script is:inline define:vars={{ noFiles: labels.noFiles ?? 'No session files found in that folder.', picking: labels.picking ?? 'Reading folder…', delComment: labels.delComment ?? '# delete these, relative to sessions/', baseMissing: t.baseMissing ?? labels.baseMissing ?? 'Fill in the folder path above to generate the commands.', copiedMailLabel: t.copiedMailLabel ?? labels.copiedMailLabel ?? 'Copied' }}>
   (() => {
     const input = document.getElementById('purgeDir');
     const wrap = document.getElementById('purgeTableWrap');
@@ -132,6 +141,7 @@ const labels = t.js ?? {};
     const shq = (x) => "'" + String(x).replace(/'/g, "'\\''") + "'";
     const psq = (x) => "'" + String(x).replace(/'/g, "''") + "'";
     const baseInput = document.getElementById('purgeBase');
+  const isAbs = (v) => /^(?:[A-Za-z]:[\\/]|[\\/]|~[\\/])/.test(v);
 
     const clearPlan = (msg) => {
       document.getElementById('purgeBackupCmd').textContent = msg;
@@ -150,6 +160,7 @@ const labels = t.js ?? {};
 
       if (!selected.length) { clearPlan(''); return; }
       if (!base) { clearPlan(baseMissing); return; }
+    if (!isAbs(base)) { clearPlan(baseMissing); return; }
 
       const rels = selected.map((f) => relOf(f.path));
       const isWin = /Windows/i.test(navigator.userAgent);
@@ -175,6 +186,8 @@ const labels = t.js ?? {};
     if (baseInput) baseInput.addEventListener('input', () => render());
 
     input.addEventListener('change', () => {
+    if (baseInput) { baseInput.value = ''; }
+    clearPlan(baseMissing);
       files = [...input.files]
         .filter((f) => /\.zstd$/i.test(f.name) || /session.*\.jsonl$/i.test(f.name))
         .map((f) => ({ path: f.webkitRelativePath || f.name, size: f.size, mtime: f.lastModified, checked: false }));
@@ -209,6 +222,26 @@ const labels = t.js ?? {};
       }
       render();
     });
+
+    const copyBtn = document.getElementById('copyMail');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const mail = copyBtn.dataset.mail || 'hello@dshtoolbox.com';
+        const original = copyBtn.textContent;
+        try {
+          await navigator.clipboard.writeText(mail);
+          copyBtn.textContent = copiedMailLabel;
+        } catch {
+          // clipboard blocked: select the address so it can still be copied by hand
+          const range = document.createRange();
+          range.selectNodeContents(copyBtn.previousElementSibling);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        setTimeout(() => { copyBtn.textContent = original; }, 2000);
+      });
+    }
 
     const all = document.getElementById('purgeAll');
     if (all) {

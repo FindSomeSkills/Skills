@@ -3,6 +3,7 @@ export const SITE = {
   short: 'dsh-toolbox',
   repo: 'https://github.com/FindSomeSkills/Skills',
   syncHubRepo: 'https://github.com/FindSomeSkills/Skills/tree/main/dsh-tools/dsh-sync-hub',
+  handoffRepo: 'https://github.com/FindSomeSkills/Skills/tree/main/dsh-tools/dsh-handoff',
   syncHubBlob: 'https://github.com/FindSomeSkills/Skills/blob/main/dsh-tools/dsh-sync-hub',
 };
 
@@ -14,6 +15,14 @@ export const TOOLS = [
     status: 'beta',
     live: true,
     meta: { en: 'Sync DSH sessions across machines', zh: '跨设备同步 DSH 会话' },
+  },
+  {
+    slug: 'handoff',
+    name: 'Handoff',
+    kind: 'app',
+    status: 'beta',
+    live: true,
+    meta: { en: 'Carry one session to another machine', zh: '把一个会话搬到另一台机器' },
   },
   {
     slug: 'zstd-frame-inspector',
@@ -56,6 +65,27 @@ export const TOOLS = [
     meta: { en: 'Which skill is eating your context', zh: '哪个技能在吃上下文' },
   },
   {
+    slug: 'dsh-todo-bar',
+    name: 'dsh-todo-bar',
+    kind: 'plugin',
+    status: 'stable',
+    live: true,
+    meta: { en: 'A todo bar that floats over the session — drag it, it remembers', zh: '浮在会话上的待办条，能拖，位置记住' },
+  },
+  {
+    slug: 'dsh-prompt-pocket',
+    name: 'DSH Prompt Pocket',
+    kind: 'plugin',
+    status: 'stable',
+    live: true,
+    meta: { en: 'A prompt pocket that floats in the corner', zh: '浮在角落的提示词口袋' },
+    synced: true,
+    shot: {
+      en: '/images/pocket-card-en-4.png',
+      zh: '/images/pocket-card-zh-4.png',
+    },
+  },
+  {
     slug: 'deai-kit',
     name: 'De-AI Kit',
     kind: 'tool',
@@ -67,7 +97,8 @@ export const TOOLS = [
 
 export const COPY = {
   en: {
-    nav: { home: 'Home', tools: 'Tools', guides: 'Guides', plugins: 'Plugins', github: 'GitHub', lang: '中文', deai: 'De-AI' },
+    handoff: HANDOFF.en,
+    nav: { home: 'Home', tools: 'Tools', guides: 'Guides', plugins: 'Plugins', feedback: 'Feedback', github: 'GitHub', lang: '中文', deai: 'De-AI' },
     kitStrip: 'Try the De-AI Kit in your browser: paste text or CSS, get the lines that read like a template',
     footer: {
       note: 'The browser tools run entirely in your browser and upload nothing; Sync Hub runs on your own machines — free, no account, no telemetry',
@@ -79,7 +110,7 @@ export const COPY = {
       h1: 'Tools and guides for DeepSeek Harness',
       lede: 'DSH Toolbox is a free set of tools for DeepSeek Harness: browser pages that read session files, check the session index and estimate context cost, plus a self-hosted command-line tool for syncing sessions between machines.',
       toolsH: 'The tools',
-      toolsNote: 'Seven tools are live; more land as usage shows',
+      toolsNote: 'Ten tools are live; more land as usage shows',
       whyH: 'Why these tools',
       why: [
         {
@@ -113,7 +144,7 @@ export const COPY = {
       stepsH: 'Three steps',
       steps: [
         { n: '1', h: 'Start the hub', p: 'One Node process. Data lands in a directory you choose.', code: 'node src/hub/server.mjs' },
-        { n: '2', h: 'Pair each device', p: 'A one-time 8-character code, valid for 10 minutes.', code: 'node src/agent/cli.mjs pair --hub http://host:7788 --code ABCD2345' },
+        { n: '2', h: 'Pair each device', p: 'A one-time 8-character code, valid for 10 minutes. Pass the same --home as the sync command: the state directory is keyed by that path, and pairing under a different one leaves sync looking for a token that is not there.', code: 'node src/agent/cli.mjs pair --hub http://host:7788 --code ABCD2345 --home ~/.dsh' },
         { n: '3', h: 'Sync', p: 'First run is full; later runs send only the changed chunks.', code: 'node src/agent/cli.mjs sync --hub http://host:7788 --home ~/.dsh' },
       ],
       syncedH: 'What syncs',
@@ -143,7 +174,7 @@ export const COPY = {
       ],
     },
     zstd: {
-      title: 'DeepSeek Harness .zstd Viewer — Read Session Frames',
+      title: 'DeepSeek Harness Zstd Frame Inspector — Frames, Offsets and Truncation',
       desc: 'Drop a .zstd file to see frame boundaries, per-frame size and block counts. Runs locally; nothing is uploaded. Built for DSH sessions.',
       h1: 'DeepSeek Harness .zstd session files, frame by frame',
       lede: 'DSH sessions are append-only multi-frame zstd. When one grows to 20 MB, the useful question is not “how big” but “how many frames, and where do they end”.',
@@ -176,7 +207,7 @@ export const COPY = {
       title: 'DeepSeek Harness Context Budget Calculator — How Many Turns Left',
       desc: 'Estimate how many turns remain before a DeepSeek Harness session hits its context window, and when to fork. Pure client-side arithmetic.',
       h1: 'DeepSeek Harness context budget calculator',
-      lede: 'Compaction is not free: it rewrites the conversation surface and costs latency. Know how many turns you have left before you need it.',
+      lede: 'Compaction is not free: it rewrites the conversation surface and costs latency. This estimates how many turns you have left before you need it. Every number comes from you — the page does not read a session, does not know your model window, and assumes each turn adds a fixed amount of context, so treat the result as a plan, not a measurement.',
 
       cite: 'Context Budget is a calculator that estimates how many turns a DSH session has left before its context window fills.',
       inputs: {
@@ -210,7 +241,8 @@ export const COPY = {
   },
 
   zh: {
-    nav: { home: '首页', tools: '工具', guides: '指南', plugins: '插件', github: 'GitHub', lang: 'English', deai: 'De-AI' },
+    handoff: HANDOFF.zh,
+    nav: { home: '首页', tools: '工具', guides: '指南', plugins: '插件', feedback: '反馈', github: 'GitHub', lang: 'English', deai: 'De-AI' },
     kitStrip: '在浏览器里试 De-AI Kit：贴文字或 CSS，直接看出哪几行像模板',
     footer: {
       note: '浏览器里的工具都在本机跑完，文件不会上传；Sync Hub 跑在你自己的机器上——免费，不需要账号、没有埋点',
@@ -222,7 +254,7 @@ export const COPY = {
       h1: 'DeepSeek Harness 工具与使用指南',
       lede: 'DSH Toolbox 是一组面向 DeepSeek Harness 的免费工具：浏览器里的页面读会话文件、检查会话索引、估算上下文开销，另有一个自托管的命令行工具做跨机器会话同步。',
       toolsH: '工具',
-      toolsNote: '七个工具已上线，之后按使用情况扩展',
+      toolsNote: '十个工具已上线，之后按使用情况扩展',
       whyH: '为什么做这些工具',
       why: [
         {
@@ -256,7 +288,7 @@ export const COPY = {
       stepsH: '三步',
       steps: [
         { n: '1', h: '起 Hub', p: '一个 Node 进程。数据落在你指定的目录。', code: 'node src/hub/server.mjs' },
-        { n: '2', h: '配对设备', p: '一次性 8 位配对码，10 分钟有效。', code: 'node src/agent/cli.mjs pair --hub http://host:7788 --code ABCD2345' },
+        { n: '2', h: '配对设备', p: '一次性 8 位配对码，10 分钟有效。--home 要和后面 sync 用同一个：状态目录按这个路径的哈希区分，配对时换一个，sync 就找不到令牌。', code: 'node src/agent/cli.mjs pair --hub http://host:7788 --code ABCD2345 --home ~/.dsh' },
         { n: '3', h: '同步', p: '首次全量，之后只传变化的分块。', code: 'node src/agent/cli.mjs sync --hub http://host:7788 --home ~/.dsh' },
       ],
       syncedH: '同步什么',
@@ -319,7 +351,7 @@ export const COPY = {
       title: 'DeepSeek Harness 上下文还剩几轮（预算计算器）',
       desc: '填入窗口容量、已用 token 和每轮输入输出，算出还剩多少回合、该在第几轮压缩，以及留给你做下一件事的余量。纯本地计算，不上传任何会话内容。',
       h1: 'DeepSeek Harness 上下文预算计算器',
-      lede: '压缩不是免费的：它重写整个对话表面，还带来延迟。先知道还剩几回合，再决定什么时候压。',
+      lede: '压缩不是免费的：它重写整个对话表面，还带来延迟。这里估算还剩几回合，再决定什么时候压。所有数字都由你自己填——页面不读会话、不知道你的模型窗口，并且假设每回合新增固定量的上下文，所以结果是用来做计划的，不是实测值。',
 
       cite: 'Context Budget 是一个估算工具，算出一个 DSH 会话在上下文窗口填满之前还剩几轮。',
       inputs: {
@@ -354,6 +386,7 @@ export const COPY = {
 };
 
 import { PLUGINS } from './content-plugins.mjs';
+import { HANDOFF } from './content-handoff.mjs';
 import { EXPANDED as EXPANDED_PLUGINS } from './plugin-page.mjs';
 import { COMMUNITY } from './content-community.mjs';
 
@@ -363,6 +396,8 @@ export function pageList() {
     { slug: 'zh', lang: 'zh', page: 'home' },
     { slug: 'sync-hub', lang: 'en', page: 'syncHub' },
     { slug: 'zh/sync-hub', lang: 'zh', page: 'syncHub' },
+    { slug: 'tools/handoff', lang: 'en', page: 'handoff' },
+    { slug: 'zh/tools/handoff', lang: 'zh', page: 'handoff' },
     { slug: 'tools/zstd-frame-inspector', lang: 'en', page: 'zstd' },
     { slug: 'zh/tools/zstd-frame-inspector', lang: 'zh', page: 'zstd' },
     { slug: 'tools/context-budget', lang: 'en', page: 'budget' },
@@ -381,8 +416,16 @@ export function pageList() {
     { slug: 'zh/compare/sync-hub-vs-plugins', lang: 'zh', page: 'compare' },
 
     // —— 需求页（Guide）——
+    { slug: 'guides/handoff', lang: 'en', page: 'article' },
+    { slug: 'zh/guides/handoff', lang: 'zh', page: 'article' },
+    { slug: 'guides/sync-dsh-sessions', lang: 'en', page: 'article' },
+    { slug: 'zh/guides/sync-dsh-sessions', lang: 'zh', page: 'article' },
     { slug: 'guides/what-is-deepseek-harness', lang: 'en', page: 'article' },
     { slug: 'zh/guides/what-is-deepseek-harness', lang: 'zh', page: 'article' },
+    { slug: 'guides/capability-seams', lang: 'en', page: 'article' },
+    { slug: 'zh/guides/capability-seams', lang: 'zh', page: 'article' },
+    { slug: 'feedback', lang: 'en', page: 'feedback' },
+    { slug: 'zh/feedback', lang: 'zh', page: 'feedback' },
     { slug: 'guides/install', lang: 'en', page: 'article' },
     { slug: 'zh/guides/install', lang: 'zh', page: 'article' },
     { slug: 'guides/cli', lang: 'en', page: 'article' },
@@ -401,12 +444,30 @@ export function pageList() {
     { slug: 'zh/guides/errors/plugin-incompatible', lang: 'zh', page: 'article' },
     { slug: 'guides/errors/ebadengine', lang: 'en', page: 'article' },
     { slug: 'zh/guides/errors/ebadengine', lang: 'zh', page: 'article' },
+    { slug: 'guides/errors/profile-managed-by-electron', lang: 'en', page: 'article' },
+    { slug: 'zh/guides/errors/profile-managed-by-electron', lang: 'zh', page: 'article' },
     { slug: 'guides/errors/host-wildcard-rejected', lang: 'en', page: 'article' },
     { slug: 'zh/guides/errors/host-wildcard-rejected', lang: 'zh', page: 'article' },
+    { slug: 'guides/errors/no-matching-version', lang: 'en', page: 'article' },
+    { slug: 'zh/guides/errors/no-matching-version', lang: 'zh', page: 'article' },
+    { slug: 'guides/errors/command-not-found-dsh', lang: 'en', page: 'article' },
+    { slug: 'zh/guides/errors/command-not-found-dsh', lang: 'zh', page: 'article' },
+    { slug: 'guides/mcp', lang: 'en', page: 'article' },
+    { slug: 'zh/guides/mcp', lang: 'zh', page: 'article' },
+    { slug: 'guides/skills', lang: 'en', page: 'article' },
+    { slug: 'zh/guides/skills', lang: 'zh', page: 'article' },
+    { slug: 'plugins/dsh-todo-bar', lang: 'en', page: 'article' },
+    { slug: 'plugins/dsh-prompt-pocket', lang: 'en', page: 'article' },
+    { slug: 'zh/plugins/dsh-todo-bar', lang: 'zh', page: 'article' },
+    { slug: 'zh/plugins/dsh-prompt-pocket', lang: 'zh', page: 'article' },
+    { slug: 'guides/subagent', lang: 'en', page: 'article' },
+    { slug: 'zh/guides/subagent', lang: 'zh', page: 'article' },
     { slug: 'guides/errors', lang: 'en', page: 'article' },
     { slug: 'zh/guides/errors', lang: 'zh', page: 'article' },
     { slug: 'guides/docker', lang: 'en', page: 'article' },
     { slug: 'zh/guides/docker', lang: 'zh', page: 'article' },
+    { slug: 'guides/dsh-bus', lang: 'en', page: 'article' },
+    { slug: 'zh/guides/dsh-bus', lang: 'zh', page: 'article' },
     // —— 插件目录 ——
     { slug: 'plugins', lang: 'en', page: 'article' },
     { slug: 'zh/plugins', lang: 'zh', page: 'article' },
@@ -421,7 +482,7 @@ export function pageList() {
       { slug: `plugins/${p.owner}/${p.slug}`, lang: 'en', page: 'community' },
       { slug: `zh/plugins/${p.owner}/${p.slug}`, lang: 'zh', page: 'community' },
     ]),
-    ...PLUGINS.flatMap((p) => [
+    ...PLUGINS.filter((p) => p.kind !== 'seam').flatMap((p) => [
       { slug: `plugins/${p.slug}`, lang: 'en', page: 'article', noindex: false },
       { slug: `zh/plugins/${p.slug}`, lang: 'zh', page: 'article', noindex: false },
     ]),

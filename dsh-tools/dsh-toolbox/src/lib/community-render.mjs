@@ -3,17 +3,22 @@ import { faqFor, sectionsFor } from './community-extras.mjs';
 
 const CONFLICT_HEAD = { en: 'If two plugins fight', zh: '两个插件打架时' };
 
-// 有详情页的官方包：16 个 profile 包 + 5 个被反复引用的支撑包
+// 有详情页的官方包。这份名单必须和实际生成的页面一致：
+// 2026-11-25 那次改动后，这里列了 21 个，但其中 10 个（dsh-session、dsh-tools、dsh-fs、
+// dsh-shell、dsh-sandbox、dsh-jobs、dsh-web、dsh-workspace、dsh-compaction、dsh-skill）
+// 从来没有生成过页面，于是目录页上挂着 10 个点进去 404 的链接，直到 11-28 才发现。
+// 现在名单取自两处真实来源，并在 check-baseline 里加了一条死链检查兜底。
+import { LIBRARY } from './library-pages.mjs';
+
+// 有独立页面的 profile 包（其余官方包只有名录行，没有详情页）
+const OFFICIAL_PROFILE_PAGES = [
+  'dsh-base', 'dsh-web-app', 'dsh-headless', 'dsh-acp', 'dsh-sandbox-local', 'dsh-otel',
+];
 const OFFICIAL_HREF = {
   cordis: '/plugins/dsh-cordis/',
   schemastery: '/plugins/dsh-schemastery/',
 };
-const OFFICIAL_SLUGS = new Set([
-  'dsh-base', 'dsh-web-app', 'dsh-headless', 'dsh-session', 'dsh-compaction', 'dsh-tools',
-  'dsh-skill', 'dsh-fs', 'dsh-shell', 'dsh-sandbox', 'dsh-sandbox-local', 'dsh-acp',
-  'dsh-jobs', 'dsh-web', 'dsh-workspace', 'dsh-otel',
-  'dsh-home-paths', 'dsh-credentials', 'dsh-client-ui-primitives', 'dsh-schemastery', 'dsh-cordis',
-]);
+const OFFICIAL_SLUGS = new Set([...OFFICIAL_PROFILE_PAGES, ...Object.keys(LIBRARY)]);
 
 function peerHref(pkg) {
   const short = pkg.replace('@deepseek-ai/', '');
@@ -185,10 +190,24 @@ export function renderCommunityPage(page, note, pair, slug) {
       return s;
     });
     const added = extras.map((x) => ({ h: lang === 'en' ? x.h : x.zhH, p: lang === 'en' ? x.p : x.zhP }));
+    // 每个社区包页正文里的三条上下文内链，汇到报错组
+    const troubleshoot = {
+      h: lang === 'en' ? 'If the plugin never shows up' : '装不上、看不到的时候',
+      p:
+        lang === 'en'
+          ? [
+              'Two failures look like a broken package and are not. [corepack is missing](/guides/errors/corepack-command-not-found/) stops `dsh plugin add` before pnpm runs; [no matching version](/guides/errors/no-matching-version/) means the registry returned no candidate for the range. The package itself is untouched in both cases.',
+              'If it installs but the profile refuses to boot with a version range in the message, that is [a range mismatch](/guides/errors/plugin-incompatible/) — the plugin was built against another dsh, and the error names the range it wanted.',
+            ]
+          : [
+              '有两种失败看着像包坏了，其实不是。找不到 [corepack](/zh/guides/errors/corepack-command-not-found/) 时，`dsh plugin add` 在 pnpm 之前就停了；[版本解析不到](/zh/guides/errors/no-matching-version/) 时，registry 对这个范围一个候选都没返回。两种情况包本身都没动。',
+              '装上了、但 profile 启动被拒，报错里还带着版本区间，那是 [插件和当前 dsh 不兼容](/zh/guides/errors/plugin-incompatible/)——它是给另一个版本写的，报错里写的就是它要的区间。',
+            ],
+    };
     out[lang] = {
       ...out[lang],
       lead: [leadPkg[lang].lead],
-      sections: [...sections, ...added],
+      sections: [...sections, ...added, troubleshoot],
       faq: faq.map((x) => x[lang]),
       footer: footerFor(page, pair),
     };

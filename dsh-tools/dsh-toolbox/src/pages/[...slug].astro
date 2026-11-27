@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import HomePage from '../components/HomePage.astro';
 import SyncHubPage from '../components/SyncHubPage.astro';
+import HandoffPage from '../components/HandoffPage.astro';
 import ZstdInspector from '../components/ZstdInspector.astro';
 import ContextBudget from '../components/ContextBudget.astro';
 import IndexDoctor from '../components/IndexDoctor.astro';
@@ -17,6 +18,9 @@ import { VERSUS } from '../lib/content-versus.mjs';
 import { PLUGIN_INDEX, PLUGINS, pluginPage } from '../lib/content-plugins.mjs';
 import { communityPage, communityByGroup } from '../lib/content-community.mjs';
 import DeaiKit from '../components/DeaiKit.astro';
+import EmbedBlock from '../components/EmbedBlock.astro';
+import FeedbackPage from '../components/FeedbackPage.astro';
+import ToolPromptBlock from '../components/ToolPromptBlock.astro';
 import SessionPurge from '../components/SessionPurge.astro';
 import { PURGE, ERRORS } from '../lib/content-purge-errors.mjs';
 import { ERROR_PAGES } from '../lib/content-error-pages.mjs';
@@ -51,7 +55,20 @@ const article =
   (baseSlug === 'plugins' ? PLUGIN_INDEX[lang] : null) ??
   (pluginPath.includes('/') ? communityPage(pluginPath)?.[lang] : null) ??
   (pluginPath ? pluginPage(pluginPath, lang) : null);
-const t = article ?? copy[page];
+const feedbackCopy = page === 'feedback'
+  ? (lang === 'zh'
+      ? {
+          title: '反馈与报错 — dshtoolbox.com',
+          desc: '选一个工具，写清你做了什么、看到什么、期望什么。提交会跳到 GitHub，这个站不收集表单数据。',
+          h1: '反馈与报错',
+        }
+      : {
+          title: 'Feedback and bug reports — dshtoolbox.com',
+          desc: 'Pick a tool, then say what you did, saw and expected. Submitting opens a GitHub issue; nothing is stored on this site.',
+          h1: 'Feedback and bug reports',
+        })
+  : null;
+const t = article ?? copy[page] ?? feedbackCopy;
 const ERROR_SIBLINGS = lang === 'zh'
   ? [
       { label: 'deepseek messages transport failed', href: '/zh/guides/errors/messages-transport-failed/' },
@@ -59,6 +76,8 @@ const ERROR_SIBLINGS = lang === 'zh'
       { label: 'Plugin X is incompatible with dsh Y', href: '/zh/guides/errors/plugin-incompatible/' },
       { label: 'EBADENGINE', href: '/zh/guides/errors/ebadengine/' },
       { label: '--host 拒绝 0.0.0.0', href: '/zh/guides/errors/host-wildcard-rejected/' },
+      { label: 'no matching version found for @deepseek-ai/dsh@*', href: '/zh/guides/errors/no-matching-version/' },
+      { label: 'zsh: command not found: dsh', href: '/zh/guides/errors/command-not-found-dsh/' },
       { label: '回到报错总览', href: '/zh/guides/errors/' },
     ]
   : [
@@ -67,11 +86,22 @@ const ERROR_SIBLINGS = lang === 'zh'
       { label: 'Plugin X is incompatible with dsh Y', href: '/guides/errors/plugin-incompatible/' },
       { label: 'EBADENGINE', href: '/guides/errors/ebadengine/' },
       { label: '--host refuses 0.0.0.0', href: '/guides/errors/host-wildcard-rejected/' },
+      { label: 'no matching version found for @deepseek-ai/dsh@*', href: '/guides/errors/no-matching-version/' },
+      { label: 'zsh: command not found: dsh', href: '/guides/errors/command-not-found-dsh/' },
       { label: 'Back to the error overview', href: '/guides/errors/' },
     ];
 const errorSiblings = baseSlug.startsWith('guides/errors/')
   ? ERROR_SIBLINGS.filter((x) => x.href !== `/${lang === 'zh' ? 'zh/' : ''}${baseSlug}/`)
   : [];
+
+// 真实上线日；未列出的 article 页沿用 2026-11-13
+const PUBLISHED_ON = {
+  'guides/errors/no-matching-version': '2026-11-23',
+  'guides/errors/command-not-found-dsh': '2026-11-23',
+  'guides/mcp': '2026-11-24',
+  'guides/skills': '2026-11-24',
+  'guides/subagent': '2026-11-24',
+};
 
 
 // 冲突页：包名 → 详情页链接（社区包按 owner/slug，官方包按短名）；中文页加 /zh 前缀
@@ -222,7 +252,7 @@ const techArticle = isArticlePage
       '@type': 'TechArticle',
       headline: t.h1,
       description: t.desc,
-      datePublished: '2026-11-13',
+      datePublished: PUBLISHED_ON[baseSlug] ?? '2026-11-13',
       dateModified: updatedFor(baseSlug),
       inLanguage: lang === 'zh' ? 'zh-Hans' : 'en',
       author: { '@type': 'Organization', name: SITE.name, url: `${base}/` },
@@ -248,10 +278,33 @@ const CONTENT_ID = {
 const contentId = CONTENT_ID[page];
 const pageTitle = t.title ?? `${t.h1} — ${SITE.name}`;
 const pageDesc = t.desc ?? `${t.lede}`.slice(0, 155);
+
+// 工具页的界面截图：文件名固定，中英各一套，缺图就不渲染
+const TOOL_SHOT = {
+  syncHub: 'sync-hub',
+  zstd: 'zstd-frame-inspector',
+  budget: 'context-budget',
+  doctor: 'session-index-doctor',
+  skills: 'skill-load-audit',
+  kit: 'deai-kit',
+  purge: 'session-purge',
+};
+const shotFile = TOOL_SHOT[page];
+const shotSrc = shotFile ? `/images/tools/${lang === 'zh' ? 'zh-' : ''}${shotFile}.png` : null;
 ---
 <Base title={pageTitle} description={pageDesc} lang={lang} slug={slug} jsonLd={jsonLd} robots={article?.noindex || noindex ? 'noindex,follow' : 'index,follow'}>
   {page === 'home' && <HomePage lang={lang} />}
+  {shotSrc && (
+    <figure class="tool-shot">
+      <a href={shotSrc} target="_blank" rel="noopener">
+        <img src={shotSrc} alt={lang === 'zh' ? `${t.h1} 界面` : `${t.h1} interface`} loading="lazy" width="1130" height="900" />
+      </a>
+      <figcaption>{lang === 'zh' ? '这就是下面那个工具的界面，浅色主题。点图看原尺寸' : 'This is the tool below, light theme. Click for full size.'}</figcaption>
+    </figure>
+  )}
+  <div class="tool-region" data-tool-region>
   {page === 'syncHub' && <SyncHubPage lang={lang} />}
+  {page === 'handoff' && <HandoffPage lang={lang} />}
   {page === 'zstd' && <ZstdInspector lang={lang} />}
   {page === 'budget' && <ContextBudget lang={lang} />}
   {page === 'doctor' && <IndexDoctor lang={lang} />}
@@ -260,6 +313,23 @@ const pageDesc = t.desc ?? `${t.lede}`.slice(0, 155);
   {page === 'compare' && <ComparePage lang={lang} />}
   {page === 'kit' && <DeaiKit lang={lang} />}
   {page === 'purge' && <SessionPurge t={PURGE[lang]} sections={PURGE_SECTIONS[lang]} />}
+  {page === 'feedback' && <FeedbackPage lang={lang} />}
+  {['zstd', 'budget', 'doctor', 'skills', 'kit', 'purge'].includes(page) && (
+    <EmbedBlock lang={lang} slug={slug} title={t.h1} />
+  )}
+  <ToolPromptBlock lang={lang} slug={page} />
+  {['zstd', 'budget', 'doctor', 'skills', 'kit', 'purge'].includes(page) && (
+    <p class="tool-feedback">
+      <a
+        href={`${lang === 'zh' ? '/zh' : ''}/feedback/?tool=${encodeURIComponent(t.h1)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {lang === 'zh' ? '结果不对或有错字？反馈给作者' : 'Wrong result or a typo? Report it'}
+      </a>
+    </p>
+  )}
+  </div>
   {article && page !== 'purge' && <Article data={article} siblings={errorSiblings} lang={lang} plugins={baseSlug === 'plugins' ? PLUGINS : []} groups={baseSlug === 'plugins' ? communityByGroup() : conflictGroups} />}
   {page !== 'home' && page !== 'compare' && page !== 'syncHub' && !article && faqItems.length > 0 && (
     <Faq items={faqItems} heading={lang === 'zh' ? '常见问题' : 'Common questions'} />

@@ -1,0 +1,149 @@
+{
+  "@deepseek-ai/dsh-home-paths": {
+    "version": "0.0.1-rc.3",
+    "published": "2026-08-12T20:35:22.784Z",
+    "unpacked": 16433,
+    "deps": 0,
+    "weekly": 820975
+  },
+  "@deepseek-ai/dsh-credentials": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:38:55.037Z",
+    "unpacked": 20504,
+    "deps": 0,
+    "weekly": 771064
+  },
+  "@deepseek-ai/dsh-client-ui-primitives": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:40:05.271Z",
+    "unpacked": 381396,
+    "deps": 20,
+    "weekly": 167689
+  },
+  "@deepseek-ai/schemastery": {
+    "version": "3.19.0",
+    "published": "2026-11-04T08:10:22.760Z",
+    "unpacked": 118476,
+    "deps": 2,
+    "weekly": 1412843
+  },
+  "@deepseek-ai/cordis": {
+    "version": "4.1.0",
+    "published": "2026-11-04T08:11:35.745Z",
+    "unpacked": 253154,
+    "deps": 2,
+    "weekly": 1091799
+  },
+  "@deepseek-ai/dsh-base": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:37:59.988Z",
+    "unpacked": 34912,
+    "deps": 79,
+    "weekly": 651065
+  },
+  "@deepseek-ai/dsh-web-app": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:41:08.673Z",
+    "unpacked": 43416,
+    "deps": 45,
+    "weekly": 654401
+  },
+  "@deepseek-ai/dsh-headless": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:38:13.246Z",
+    "unpacked": 19952,
+    "deps": 4,
+    "weekly": 630223
+  },
+  "@deepseek-ai/dsh-session": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:35:50.717Z",
+    "unpacked": 284484,
+    "deps": 0,
+    "weekly": 998154
+  },
+  "@deepseek-ai/dsh-compaction": {
+    "version": "0.0.1-rc.5",
+    "published": "2026-08-12T22:36:46.378Z",
+    "unpacked": 84371,
+    "deps": 0,
+    "weekly": 763420
+  },
+  "@deepseek-ai/dsh-tools": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:37:36.799Z",
+    "unpacked": 500769,
+    "deps": 1,
+    "weekly": 933254
+  },
+  "@deepseek-ai/dsh-skill": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:36:16.498Z",
+    "unpacked": 62856,
+    "deps": 1,
+    "weekly": 753111
+  },
+  "@deepseek-ai/dsh-fs": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:41:48.378Z",
+    "unpacked": 45716,
+    "deps": 0,
+    "weekly": 781420
+  },
+  "@deepseek-ai/dsh-shell": {
+    "version": "0.0.1-rc.5",
+    "published": "2026-08-12T22:37:48.970Z",
+    "unpacked": 36675,
+    "deps": 0,
+    "weekly": 689386
+  },
+  "@deepseek-ai/dsh-sandbox": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:42:24.657Z",
+    "unpacked": 41204,
+    "deps": 0,
+    "weekly": 842336
+  },
+  "@deepseek-ai/dsh-sandbox-local": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:35:45.567Z",
+    "unpacked": 50087,
+    "deps": 3,
+    "weekly": 661104
+  },
+  "@deepseek-ai/dsh-acp": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:41:14.563Z",
+    "unpacked": 39763,
+    "deps": 2,
+    "weekly": 618001
+  },
+  "@deepseek-ai/dsh-jobs": {
+    "version": "0.0.1-rc.3",
+    "published": "2026-08-12T20:36:29.700Z",
+    "unpacked": 40261,
+    "deps": 0,
+    "weekly": 686908
+  },
+  "@deepseek-ai/dsh-web": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:37:49.608Z",
+    "unpacked": 33253,
+    "deps": 1,
+    "weekly": 658698
+  },
+  "@deepseek-ai/dsh-workspace": {
+    "version": "0.0.1-rc.1",
+    "published": "2026-08-10T19:39:14.364Z",
+    "unpacked": 104063,
+    "deps": 1,
+    "weekly": 727722
+  },
+  "@deepseek-ai/dsh-otel": {
+    "version": "0.2.0-rc.1",
+    "published": "2026-09-28T12:18:12.036Z",
+    "unpacked": 36402,
+    "deps": 8,
+    "weekly": 519526
+  }
+}

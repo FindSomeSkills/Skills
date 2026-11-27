@@ -10,7 +10,9 @@ import { writeFileSync } from 'node:fs';
 const ROOT = 'C:/Knowledge base/02-Project/dsh-toolbox';
 const PROJECT = 'dsh-toolbox';
 const WRANGLER = 'C:/Knowledge base/02-Project/geo-workbench/app/node_modules/wrangler/bin/wrangler.js';
-const PROXY = process.env.DEPLOY_PROXY ?? 'http://127.0.0.1:7897';
+// DEPLOY_PROXY=none 表示直连；其余值按代理地址使用
+const PROXY_RAW = process.env.DEPLOY_PROXY ?? 'http://127.0.0.1:7897';
+const PROXY = PROXY_RAW.toLowerCase() === 'none' ? '' : PROXY_RAW;
 
 const token = process.env.CLOUDFLARE_API_TOKEN;
 if (!token) {
@@ -30,12 +32,17 @@ const env = {
   ...process.env,
   CLOUDFLARE_API_TOKEN: token,
   WRANGLER_SEND_METRICS: 'false',
-  HTTPS_PROXY: PROXY,
-  HTTP_PROXY: PROXY,
 };
+if (PROXY) {
+  env.HTTPS_PROXY = PROXY;
+  env.HTTP_PROXY = PROXY;
+} else {
+  delete env.HTTPS_PROXY;
+  delete env.HTTP_PROXY;
+}
 
 const args = [WRANGLER, 'pages', 'deploy', 'dist', '--project-name', PROJECT, '--commit-dirty=true'];
-console.log(`部署 ${PROJECT} → Cloudflare Pages（经代理 ${PROXY}）`);
+console.log(`部署 ${PROJECT} → Cloudflare Pages（${PROXY ? '经代理 ' + PROXY : '直连'}）`);
 const run = spawnSync('node', args, { cwd: ROOT, env, stdio: 'inherit' });
 if (run.status === 0) {
   // 部署成功后通知 Bing/Yandex 有更新（IndexNow），下次抓取会快很多

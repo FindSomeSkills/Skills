@@ -1,0 +1,125 @@
+---
+import { SITE } from '../lib/content.mjs';
+import { HANDOFF } from '../lib/content-handoff.mjs';
+const { lang } = Astro.props;
+const t = HANDOFF[lang];
+---
+<h1>{t.h1}</h1>
+<p class="pill ok">{t.status}</p>
+<p class="lede" style="margin-top:16px">{t.lede}</p>
+
+<figure style="margin:18px 0 8px">
+  <img
+    src={lang === 'zh' ? '/images/dsh-handoff-zh.png' : '/images/dsh-handoff-en.png'}
+    alt={lang === 'zh'
+      ? 'DSH 设置里的「接力」页：中转仓库路径、待接收、已发出的票与回执状态'
+      : 'The Handoff page in DSH settings: mailbox path, waiting tickets, sent tickets and their receipts'}
+    width="1600"
+    height={lang === 'zh' ? '752' : '792'}
+    style="width:100%;height:auto;border:1px solid color-mix(in srgb, CanvasText 12%, transparent);border-radius:10px"
+    loading="eager"
+  />
+</figure>
+
+<p><a class="btn-link" href={lang === 'zh' ? '/zh/guides/handoff/' : '/guides/handoff/'}>{lang === 'zh' ? '按顺序做完的完整流程：为什么会打不开、哪一段要停服务、事后查什么' : 'The full walkthrough: why a copied session does not open, where the service must stop, what to check afterwards'}</a></p>
+
+<h2>{t.setupH}</h2>
+<p>{t.setupLead}</p>
+<div class="grid">
+  {t.setup.map((step, index) => (
+    <div class="card">
+      <div class="head"><code>{index + 1}</code></div>
+      <h3>{step.h}</h3>
+      <p style="margin-bottom:12px">{step.p}</p>
+      <pre><code>{step.code}</code></pre>
+    </div>
+  ))}
+</div>
+
+<h2>{t.stepsH}</h2>
+<div class="grid">
+  {t.steps.map((step) => (
+    <div class="card">
+      <div class="head"><code>{step.n}</code></div>
+      <h3>{step.h}</h3>
+      <p style="margin-bottom:12px">{step.p}</p>
+      <pre><code>{step.code}</code></pre>
+    </div>
+  ))}
+</div>
+
+<h2>{t.panelH}</h2>
+<p>{t.panelLead}</p>
+<ul>
+  {t.panel.map(([where, what]) => <li><strong>{where}</strong> — {what}</li>)}
+</ul>
+
+<div class="split">
+  <div class="panel ok">
+    <h3>{lang === 'zh' ? '经它手的' : 'What moves through it'}</h3>
+    <ul>
+      <li><code>sessions/&lt;projectKey&gt;/&lt;id&gt;/session.v4.jsonl.zstd</code></li>
+      <li>{lang === 'zh' ? '首帧里的 cwd（只改这一个字段）' : 'the cwd inside the first frame (only this field)'}</li>
+      <li><code>attachments/v1/&lt;sha256&gt;</code></li>
+      <li>{lang === 'zh' ? '工作区索引里的 sessionIds' : 'the sessionIds in the workspace index'}</li>
+    </ul>
+    <p class="panel-note">{lang === 'zh' ? '正文帧逐字节搬运。' : 'Body frames move byte for byte.'}</p>
+  </div>
+  <div class="panel no">
+    <h3>{lang === 'zh' ? '不碰的' : 'Never touched'}</h3>
+    <ul>
+      <li><code>.credentials.yaml</code></li>
+      <li><code>profiles/</code> <code>skills/</code></li>
+      <li><code>storages/schedule.json</code></li>
+      <li>{lang === 'zh' ? '别的会话、别的项目目录' : 'other sessions, other project folders'}</li>
+    </ul>
+    <p class="panel-note">{lang === 'zh' ? '不读取、不哈希、不上传。' : 'Not read, not hashed, not uploaded.'}</p>
+  </div>
+</div>
+
+<h2>{t.conflictH}</h2>
+<p>{t.conflictP}</p>
+
+<h2>{t.boundsH}</h2>
+<ul>
+  {t.bounds.map((line) => <li>{line}</li>)}
+</ul>
+
+<h2>{t.limitsH}</h2>
+<table>
+  <thead>
+    <tr><th>{lang === 'zh' ? '平台' : 'Platform'}</th><th>{lang === 'zh' ? '能力' : 'Capability'}</th></tr>
+  </thead>
+  <tbody>
+    {t.limits.map(([platform, cap]) => (
+      <tr><td>{platform}</td><td>{cap}</td></tr>
+    ))}
+  </tbody>
+</table>
+
+<h2>{t.proofH}</h2>
+<ul>
+  {t.proof.map((line) => <li>{line}</li>)}
+</ul>
+
+<h2>{t.getH}</h2>
+<p>{t.getP}</p>
+<pre><code>{t.getCode}</code></pre>
+<p>{t.getAlt}</p>
+<p>
+  <a class="btn-link" href={SITE.handoffRepo}>{lang === 'zh' ? '在 GitHub 上查看源码与变更记录' : 'Source and changelog on GitHub'}</a>
+  {' · '}
+  <a href="https://www.npmjs.com/package/@mrwilliam/dsh-handoff">{lang === 'zh' ? 'npm 包页（可自行核验版本）' : 'npm package page (check the version yourself)'}</a>
+</p>
+
+<h2>{t.troubleH}</h2>
+<ul>
+  {t.trouble.map(([symptom, fix]) => <li><strong>{symptom}</strong> — {fix}</li>)}
+</ul>
+
+<h2>{t.removeH}</h2>
+<p>{t.removeP}</p>
+<pre><code>{t.removeCode}</code></pre>
+
+<h2>{t.reqH}</h2>
+<p>{t.reqP}</p>

@@ -2,11 +2,19 @@
 import GuidesBlock from './GuidesBlock.astro';
 import { TOOLS, COPY } from '../lib/content.mjs';
 import { iconFor } from '../lib/icons.mjs';
+import { inline } from '../lib/inline.mjs';
 const { lang } = Astro.props;
 const t = COPY[lang].home;
 const extra = COPY[lang].homeExtra;
 const prefix = lang === 'zh' ? '/zh/' : '/';
-const toolHref = (slug) => (slug === 'sync-hub' ? `${prefix}sync-hub/` : `${prefix}tools/${slug}/`);
+const toolHref = (slug) =>
+  slug === 'sync-hub'
+    ? `${prefix}sync-hub/`
+    : slug === 'dsh-todo-bar'
+      ? `${prefix}plugins/dsh-todo-bar/`
+      : slug === 'dsh-prompt-pocket'
+        ? `${prefix}plugins/dsh-prompt-pocket/`
+        : `${prefix}tools/${slug}/`;
 ---
 <h1>{t.h1}</h1>
 <p class="lede">{t.lede}</p>
@@ -20,11 +28,17 @@ const toolHref = (slug) => (slug === 'sync-hub' ? `${prefix}sync-hub/` : `${pref
       <a class="card" href={toolHref(tool.slug)}>
         <span class="card-top">
           <span class="card-icon" set:html={iconFor(tool.slug)} />
-          <span class="status-badge">{tool.status === 'beta' ? (lang === 'zh' ? '内测' : 'beta') : (lang === 'zh' ? '稳定' : 'stable')}</span>
+          <span class="badges">
+            {tool.synced && <span class="sync-badge">{lang === 'zh' ? '自动同步' : 'auto-sync'}</span>}
+            <span class="status-badge">{tool.status === 'beta' ? (lang === 'zh' ? '内测' : 'beta') : (lang === 'zh' ? '稳定' : 'stable')}</span>
+          </span>
         </span>
         <h3>{tool.name}</h3>
         <p class="card-meta">{tool.meta[lang]}</p>
-        <p class="card-outcome">{detail?.outcome}</p>
+        {tool.shot && (
+          <img class="card-shot" src={tool.shot[lang] ?? tool.shot.en} alt={lang === 'zh' ? `${tool.name}：面板底部是最后一次同步时间` : `${tool.name}: the panel with the last sync time`} loading="lazy" />
+        )}
+        <p class="card-outcome" set:html={inline(detail?.outcome ?? '')} />
         <span class="card-more">{detail?.demoLabel ?? extra.demoCta}</span>
       </a>
     );
@@ -32,6 +46,10 @@ const toolHref = (slug) => (slug === 'sync-hub' ? `${prefix}sync-hub/` : `${pref
   })}
 </div>
 <p class="note">{t.toolsNote}</p>
+<p class="feedback-entry">
+  {lang === 'zh' ? '结果不对、页面上有错，或者缺一个功能？' : 'Wrong result, a wrong fact, or a missing feature?'}
+  <a href={`${prefix}feedback/`}>{lang === 'zh' ? '反馈与报错 →' : 'Send feedback →'}</a>
+</p>
 <p class="card-extra">
   <a href={`${prefix}tools/session-purge/#one-click`}>{lang === 'zh' ? '登记一键清理需求' : 'Register interest in one-click cleanup'}</a>
 </p>

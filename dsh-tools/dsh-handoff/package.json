@@ -32,6 +32,8 @@
     "src/",
     "plugin/",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "QUICKSTART.md",
+    "LICENSE"
   ]
 }

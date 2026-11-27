@@ -178,6 +178,14 @@ a.card h3 {
   margin: 0;
   color: var(--fg);
 }
+.card-shot {
+  width: 100%;
+  height: auto;
+  margin: 10px 0 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #1c1c1f;
+}
 .card-meta {
   font-size: 13px;
   color: var(--muted);
@@ -189,10 +197,10 @@ a.card h3 {
   color: var(--fg);
   margin: 0;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 41px;
+  min-height: 61px;
 }
 .card-more {
   margin-top: auto;

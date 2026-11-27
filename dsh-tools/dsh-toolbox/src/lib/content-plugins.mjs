@@ -57,17 +57,17 @@ export const PLUGIN_INDEX = {
 // slug → 包名、版本、一行说明（中英）、类别
 export const PLUGINS = [
   {
-    slug: 'dsh-home-paths', pkg: '@deepseek-ai/dsh-home-paths', version: '0.2.2-rc.3', kind: 'library',
+    slug: 'dsh-home-paths', pkg: '@deepseek-ai/dsh-home-paths', version: '0.0.1-rc.3', kind: 'library',
     en: 'Shared path helpers: every profile and plugin resolves the DSH home directory through this package, so the paths agree across web, desktop and CLI.',
     zh: '公共路径工具：每个 profile 和插件都通过它解析 DSH 主目录，所以 web、桌面端与命令行看到的路径是同一套。',
   },
   {
-    slug: 'dsh-credentials', pkg: '@deepseek-ai/dsh-credentials', version: '0.2.2-rc.3', kind: 'library',
+    slug: 'dsh-credentials', pkg: '@deepseek-ai/dsh-credentials', version: '0.0.1-rc.1', kind: 'library',
     en: 'The credential seam: secrets live behind ctx.credentials, and plugins that need a provider key read it from here instead of keeping their own copy.',
     zh: '凭据 seam：密钥放在 ctx.credentials 后面，需要服务商 key 的插件从这里读，而不是自己存一份。',
   },
   {
-    slug: 'dsh-client-ui-primitives', pkg: '@deepseek-ai/dsh-client-ui-primitives', version: '0.2.2-rc.3', kind: 'library',
+    slug: 'dsh-client-ui-primitives', pkg: '@deepseek-ai/dsh-client-ui-primitives', version: '0.0.1-rc.1', kind: 'library',
     en: 'React atoms shared by every web-UI plugin: controls, icons, markdown rendering and the KaTeX/Shiki pieces, so two plugins on one screen look like one product.',
     zh: '所有网页界面插件共用的 React 原子组件：控件、图标、Markdown 渲染，以及 KaTeX 与 Shiki 那部分，两个插件同屏时不至于像两个产品。',
   },
@@ -168,7 +168,7 @@ export function pluginBySlug(slug) {
 }
 
 const KIND_LABEL = {
-  bundle: { en: 'profile bundle', zh: 'profile bundle' },
+  bundle: { en: 'profile bundle', zh: '配置包' },
   seam: { en: 'capability seam', zh: '能力 seam' },
   backend: { en: 'sandbox backend', zh: '沙箱后端' },
   service: { en: 'service', zh: '服务' },

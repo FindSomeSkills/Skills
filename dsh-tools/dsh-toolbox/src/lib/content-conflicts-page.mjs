@@ -3,13 +3,13 @@ const P = (a, b, symptom, keep, why) => ({ a, b, symptom, keep, why });
 
 export const CONFLICTS_PAGE = {
   en: {
-    title: 'Which DeepSeek Harness plugins conflict — 26 pairs that cannot share a profile',
-    desc: 'Twenty-six pairs of community plugins that fight, grouped by what they fight over: the same UI slot, the same config row, the same external endpoint, or the same job.',
+    title: 'Which DeepSeek Harness plugins conflict — 26 pairs and how strong the evidence is',
+    desc: 'Twenty-six pairs of community plugins that collide, grouped by what they collide on, and labelled by evidence: read in the source, overlap only, or reported but not reproduced.',
     h1: 'Which DeepSeek Harness plugins conflict',
     cite: 'Most plugin conflicts come from two plugins patching the same row: a patch replaces the whole config, so the later layer wins and the earlier one silently disappears.',
     lead: [
       'Every pair below is drawn from the `peerDependencies` and the conflict note on that plugin\'s own page — all 62 plugin pages are in the directory, so each name links somewhere. Nothing here is a guess about behaviour we did not read.',
-      'The four groups are: competing for one UI slot, competing for one config row, calling the same external endpoint, and doing the same job.',
+      'The four groups are: competing for one UI slot, competing for one config row, calling the same external endpoint, and doing the same job. The evidence column says how far each claim goes: code-level means both sides touch the same slot or row and we read that in the source; overlap means they do the same job without an error; unverified means we have only a report, not a reproduction.',
     ],
     groups: [
       {
@@ -229,3 +229,40 @@ export function pairFor(pkg) {
 
 // 冲突页表格里的包名 → 详情页链接
 export const PKG_HREF = (pkg) => '/plugins/' + pkg.replace('@deepseek-ai/', '').replace(/^@[^/]+\//, '') + '/';
+
+// 每对的证据强度：code = 源码里能看到两方写同一 slot/row/registry；
+// overlap = 做同一件事，不报错但互相遮挡；unverified = 只有插件自述或用户报告，本轮未复现。
+const KIND = {
+  'dsh-dream-skin|dsh-claude-style': 'code',
+  'dsh-plugin-wallpaper-engine|dsh-pet': 'code',
+  '@chengze/dsh-skill-manager|dsh-skill-browser': 'code',
+  'dsh-skill-browser|dsh-toomuch-plugins': 'overlap',
+  'dsh-genui|deep-view': 'code',
+  '@yugoo-design/dsh-design-panel|dsh-genui': 'code',
+  '@zhaoyang10/dsh-web-ide|dsh-codegraph-visualizer': 'overlap',
+  '@michengai/dsh-archive-manager|dsh-session-superagent': 'code',
+  '@michengai/dsh-skills-manager|dsh-univer-office': 'code',
+  'dshmarket|universal-plugin-hub': 'code',
+  'dsh-better-plugin-updater|dshmarket': 'code',
+  'dsh-syn-config|dsh-custom-theme': 'unverified',
+  '@aiwayds/dsh-llm-proxy|dsh-providers-hub': 'code',
+  'dsh-free-search|@liustack/modsearch': 'overlap',
+  '@xmanrui/dsh-im|@tencent-connect/dsh-qqbot': 'unverified',
+  'ds-harness-remote|dsh-mobile-plugin': 'overlap',
+  'ds-harness-remote|dshost-plugin': 'overlap',
+  'dsh-computers|dsh-windows-mcp': 'overlap',
+  'dsh-tool-database|@mzzsfy/dsh-tool-gate': 'code',
+  '@nanmicoder/dsh-agent-teams|dsh-agent-compare': 'code',
+  '@nanmicoder/dsh-agent-teams|@xirang-ai/dsh-teamflow': 'overlap',
+  '@mzzsfy/dsh-tool-gate|@logictan/dsh-tool-surface': 'code',
+  'dsh-octop-memory|dsh-mnemon': 'overlap',
+  'dsh-cost-meter|dsh-whale-widget': 'overlap',
+  'dsh-custom-theme|dsh-exv-flat-corners': 'code',
+  '@dickpy/dsh-imagegen|dsh-meme': 'overlap',
+};
+
+for (const locale of Object.values(CONFLICTS_PAGE)) {
+  for (const g of locale.groups) {
+    for (const it of g.items) it.kind = KIND[it.a + '|' + it.b] ?? 'unverified';
+  }
+}

@@ -3,7 +3,7 @@ export const PURGE = {
   en: {
     title: 'Delete DeepSeek Harness session files safely — see what takes the space first',
     desc: 'Point the tool at your sessions folder, see which files are large, and get the backup and delete commands. Runs in the browser; no upload, no account.',
-    h1: 'Delete DeepSeek Harness sessions',
+    h1: 'Find large session files, prepare the cleanup',
     cite: 'A DSH session sits three folders deep: `$DSH_HOME/sessions/--<project>--/<session-id>/session.v4.jsonl.zstd`. The project folder is a readable key built from the working directory — spaces become `~0020`, so `C:\\Users\\you\\my project` turns into `--C-Users-you-my~0020project--` — and a session with no working directory lands under `_no-cwd/`. Deleting an old one is still a file operation, but its entry in `workspace.json` stays until the index is rebuilt.',
     lead: [
       'Pick the `sessions` folder inside your `$DSH_HOME` (by default `~/.dsh`). The tool reads file names, sizes and dates locally, then gives you a backup command and a delete command.',
@@ -39,6 +39,10 @@ export const PURGE = {
     oneClickH: 'Want it to clean a whole folder in one click?',
     oneClickP: 'Right now you pick a folder, tick the files and paste two commands into a shell. If a one-click version would save you that step, tell us; we build it when there is enough demand. Send one line; the page still never reads your files.',
     oneClickMailLabel: 'Send the email — it takes one click',
+    gmailLabel: 'Write it in Gmail',
+    copyMailLabel: 'Copy the address',
+    copiedMailLabel: 'Copied',
+    mailNote: 'If the link opens nothing, the browser has no mail app registered. Copy the address and send one line from any mailbox — the subject does not matter.',
     oneClickSubject: 'One-click session purge — I want it',
     oneClickBody: 'Please tell me when the one-click version is ready.',
     faqH: 'Common questions',
@@ -76,7 +80,7 @@ export const PURGE = {
   zh: {
     title: 'dsh 会话文件太大怎么清理？先备份再看能省多少',
     desc: '选一下 sessions 目录，按大小列出会话文件，算出能释放多少空间，再给备份和删除命令。在浏览器里跑，不上传，不要账号。',
-    h1: '删除 / 清理 DeepSeek Harness 会话',
+    h1: '查出大的会话文件，准备清理',
     cite: 'DSH 的一个会话落在三层目录里：`$DSH_HOME/sessions/--<项目>--/<session-id>/session.v4.jsonl.zstd`。项目目录名是从工作目录转写来的可读名——空格变成 `~0020`，所以 `C:\\Users\\you\\my project` 会写成 `--C-Users-you-my~0020project--`——没有工作目录的会话落在 `_no-cwd/` 下。删旧会话本质还是删文件，但 `workspace.json` 里的条目不会自己消失。',
     lead: [
       '选 `$DSH_HOME` 里的 `sessions` 目录（默认 `~/.dsh`）。工具在本地读文件名、大小和日期，然后给出备份命令和删除命令。',
@@ -112,7 +116,11 @@ export const PURGE = {
     oneClickH: '想要一键清整个文件夹？',
     oneClickP: '现在的做法是选目录、勾文件，再把两条命令贴进终端。如果一键版能省掉这一步，告诉我们一声，够人数我们就做。留一句就行，页面依然不读取你的文件。',
     oneClickMailLabel: '发邮件告诉我',
-    oneClickSubject: '一键清理会话文件，我想要',
+    gmailLabel: '用 Gmail 写',
+  copyMailLabel: '复制邮箱地址',
+  copiedMailLabel: '已复制',
+  mailNote: '点了没反应，多数是浏览器没有关联邮件应用。把地址复制下来，用任意邮箱发一句就行，主题写不写都可以。',
+  oneClickSubject: '一键清理会话文件，我想要',
     oneClickBody: '做好时告诉我。',
     faqH: '常见问题',
     faq: [
@@ -150,8 +158,8 @@ export const PURGE = {
 
 export const ERRORS = {
   en: {
-    title: 'DeepSeek Harness error overview — five failures and the page for each',
-    desc: 'Five failures people hit: transport failed, corepack missing, plugin incompatible with this dsh, EBADENGINE, and a host flag that refuses 0.0.0.0. Each with the cause and one command.',
+    title: 'DeepSeek Harness error overview — eight failures and the page for each',
+    desc: 'Eight failures people hit: transport failed, corepack missing, plugin incompatible with this dsh, EBADENGINE, a host flag that refuses 0.0.0.0, no matching version, dsh not on PATH, and a profile name the desktop app has locked. Each with the cause and one command.',
     h1: 'DeepSeek Harness errors',
     links: [
       { label: 'deepseek messages transport failed', href: '/guides/errors/messages-transport-failed/', note: 'the request never finished' },
@@ -159,12 +167,29 @@ export const ERRORS = {
       { label: 'Plugin X is incompatible with dsh Y', href: '/guides/errors/plugin-incompatible/', note: 'range mismatch at boot' },
       { label: 'EBADENGINE', href: '/guides/errors/ebadengine/', note: 'Node older than 24.9.0' },
       { label: '--host refuses 0.0.0.0', href: '/guides/errors/host-wildcard-rejected/', note: 'wildcard bind address' },
+      { label: 'no matching version found for @deepseek-ai/dsh@*', href: '/guides/errors/no-matching-version/', note: 'the registry has no candidate' },
+      { label: 'zsh: command not found: dsh', href: '/guides/errors/command-not-found-dsh/', note: 'installed but not on PATH' },
+      { label: 'profile "desktop" is managed exclusively by the Electron application', href: '/guides/errors/profile-managed-by-electron/', note: 'the CLI refuses that profile name' },
     ],
-    cite: 'Most DSH failures are one of five: the transport to the model provider, a missing corepack, a plugin built for another dsh, an old Node, or a wildcard host flag.',
+    cite: 'Most DSH failures are one of eight: the transport to the model provider, a missing corepack, a plugin built for another dsh, an old Node, a wildcard host flag, an unresolved version range, a binary the shell cannot find, or a profile name the desktop app owns.',
     lead: [
       'Each section is the message you saw, why it happens, and one command to run. No theories.',
     ],
     sections: [
+      {
+        h: 'Start from the symptom',
+        p: [
+          'If you know the message, use the list above. If you only know what stopped, match the symptom here.',
+          'A command is not found and the missing name is corepack → plugin management cannot reach pnpm. Go to the corepack page.',
+          'A command is not found and the missing name is dsh → the CLI is installed, its bin directory is not on PATH. Go to the dsh-not-found page.',
+          'An install stops with no matching version → the registry returned no candidate for that range. Go to the version page.',
+          'Boot stops before any model output arrives → transport failed, or the key expired. Go to the transport page.',
+          'Boot refuses a profile name, and the name is desktop → that name belongs to the Electron app. Nothing is broken; see the desktop guide.',
+          'A plugin refuses to load with a range in the message → the plugin was built for another dsh. Go to the incompatible page.',
+          'npm prints EBADENGINE, or the CLI dies on a syntax error at start-up → the Node version is below 24.9.0. Go to the EBADENGINE page.',
+          'dsh web refuses to bind and the flag said 0.0.0.0 → wildcard addresses are rejected on purpose. Go to the host flag page.',
+        ],
+      },
       {
         h: 'Transfer interrupted',
         p: [
@@ -214,8 +239,8 @@ export const ERRORS = {
     related: ['guides/install', 'guides/cli', 'plugins'],
   },
   zh: {
-    title: 'DSH 报错怎么查？常见 5 种故障各有一页',
-    desc: '五个最常见的失败：模型请求 transport failed、找不到 corepack、插件和当前 dsh 不兼容、Node 版本太低、--host 拒绝 0.0.0.0。每条给原因和一条命令。',
+    title: 'DSH 报错怎么查？常见 8 种故障各有一页',
+    desc: '八个最常见的失败：模型请求 transport failed、找不到 corepack、插件和当前 dsh 不兼容、Node 版本太低、--host 拒绝 0.0.0.0、版本解析不到、dsh 命令不在 PATH 里、以及被桌面应用独占的 profile 名。每条给原因和一条命令。',
     h1: 'DeepSeek Harness 报错对照',
     links: [
       { label: 'deepseek messages transport failed', href: '/zh/guides/errors/messages-transport-failed/', note: '请求没走完' },
@@ -223,10 +248,27 @@ export const ERRORS = {
       { label: 'Plugin X is incompatible with dsh Y', href: '/zh/guides/errors/plugin-incompatible/', note: '启动时区间不匹配' },
       { label: 'EBADENGINE', href: '/zh/guides/errors/ebadengine/', note: 'Node 低于 24.9.0' },
       { label: '--host 拒绝 0.0.0.0', href: '/zh/guides/errors/host-wildcard-rejected/', note: '通配绑定地址' },
+      { label: 'no matching version found for @deepseek-ai/dsh@*', href: '/zh/guides/errors/no-matching-version/', note: 'registry 里没有候选' },
+      { label: 'zsh: command not found: dsh', href: '/zh/guides/errors/command-not-found-dsh/', note: '装好了但 PATH 没指到' },
+      { label: 'profile "desktop" 被桌面应用独占', href: '/zh/guides/errors/profile-managed-by-electron/', note: '命令行不碰这个名字' },
     ],
-    cite: 'DSH 起不来，九成是这五种：连模型的那条传输断了、corepack 没了、插件是给别的 dsh 版本写的、Node 太老、host 参数写了通配地址。',
+    cite: 'DSH 起不来，九成是这八种：连模型的那条传输断了、corepack 没了、插件是给别的 dsh 版本写的、Node 太老、host 参数写了通配地址、版本范围解析不到、命令装好了 shell 找不到、又或者 profile 名归桌面应用所有。',
     lead: ['每一节就是你看到的报错、为什么会这样、以及该跑的那一条命令。不猜。'],
     sections: [
+      {
+        h: '从症状找',
+        p: [
+          '已经知道报错原文，用上面的列表。只知道哪儿停了，按症状对：',
+          '命令找不到，缺的名字是 corepack → 插件管理走不到 pnpm。去 corepack 那页。',
+          '命令找不到，缺的名字是 dsh → 装是装上了，bin 目录不在 PATH。去 dsh 命令找不到那页。',
+          '装包停在 no matching version → registry 对这个范围一个候选都没返回。去版本解析那页。',
+          '启动就停，模型一个字都没出 → 传输断了，或者 key 过期。去 transport 那页。',
+          '启动时拒绝某个 profile 名，那个名字是 desktop → 名字归 Electron 应用所有，不是装坏了，看桌面版指南。',
+          '插件加载被拒，报错里带版本区间 → 插件是给别的 dsh 版本写的。去不兼容那页。',
+          'npm 打 EBADENGINE，或者启动时死在语法错误 → Node 低于 24.9.0。去 EBADENGINE 那页。',
+          'dsh web 拒绝绑定，命令里写的是 0.0.0.0 → 通配地址是有意拒绝的。去 host 参数那页。',
+        ],
+      },
       {
         h: '传输中断',
         p: [

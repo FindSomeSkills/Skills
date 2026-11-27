@@ -56,8 +56,8 @@ export const LIBRARY = {
     profileDeps: 0,
     confirmsEn: 'None of the 16 profile packages lists it as a dependency; it arrives with the plugins that declare it as a peer. Check your own `$DSH_HOME/profiles/<name>/package.json` — if a plugin that needs it is installed and it is absent, that plugin is the one to look at.',
     confirmsZh: '16 个 profile 包里没有哪个把它写成依赖；它随声明它为 peer 的插件进来。查你自己的 `$DSH_HOME/profiles/<名字>/package.json`——如果装了需要它的插件却没有它，先看那个插件。',
-    versionEn: 'npm publishes 0.2.2-rc.3 (2026-11-13); the previous publish was 0.2.2-rc.2 on 2026-11-12. Note the `latest` tag still points at 0.0.1-rc.3, so `npm view` without a version is misleading here.',
-    versionZh: 'npm 上最新是 0.2.2-rc.3（2026-11-13），前一版 0.2.2-rc.2（2026-11-12）。注意 `latest` 标签仍停在 0.0.1-rc.3，直接 `npm view` 不指定版本会看到错的。',
+    versionEn: 'npm publishes 0.2.2-rc.5 (2026-11-18); the previous publish was 0.2.2-rc.4 on 2026-11-17. Note the `latest` tag still points at 0.0.1-rc.3, so `npm view` without a version is misleading here.',
+    versionZh: 'npm 上最新是 0.2.2-rc.5（2026-11-18），前一版 0.2.2-rc.4（2026-11-17）。注意 `latest` 标签仍停在 0.0.1-rc.3，直接 `npm view` 不指定版本会看到错的。',
     faq: [
       {
         en: { q: 'Why not just hard-code ~/.dsh in a plugin?', a: 'Because the home directory is relocatable: `$DSH_HOME` can point somewhere else, and on Windows the separator differs. A hard-coded path works on the machine it was written on and fails on the next one.' },
@@ -79,8 +79,8 @@ export const LIBRARY = {
     profileDeps: 0,
     confirmsEn: 'No profile package lists it directly; plugins that need a key declare it as a peer. To see whether a given plugin is wired to the seam, check its `peerDependencies` in the installed `package.json` — a plugin reading keys another way will not list it.',
     confirmsZh: '没有 profile 包直接列它；需要密钥的插件把它声明成 peer。想知道某个插件有没有接上这个 seam，看已安装的 `package.json` 里它的 `peerDependencies`——用别的办法读 key 的插件不会列它。',
-    versionEn: 'npm publishes 0.2.2-rc.3 (2026-11-13), one day after 0.2.2-rc.2. The `latest` tag is stale at 0.0.1-rc.1, same problem as the other two dsh support packages.',
-    versionZh: 'npm 上最新是 0.2.2-rc.3（2026-11-13），前一天是 0.2.2-rc.2。`latest` 标签同样停在 0.0.1-rc.1，和另外两个 dsh 支撑包一个毛病。',
+    versionEn: 'npm publishes 0.2.2-rc.5 (2026-11-18), one day after 0.2.2-rc.4. The `latest` tag is stale at 0.0.1-rc.1, same problem as the other two dsh support packages.',
+    versionZh: 'npm 上最新是 0.2.2-rc.5（2026-11-18），前一天是 0.2.2-rc.4。`latest` 标签同样停在 0.0.1-rc.1，和另外两个 dsh 支撑包一个毛病。',
     faq: [
       {
         en: { q: 'Where does the key actually live?', a: 'Not here. This package is the interface, not the store; the implementation behind the seam decides where the value sits. What the seam guarantees is that a plugin asks instead of holding a copy.' },
@@ -102,8 +102,8 @@ export const LIBRARY = {
     profileDeps: 0,
     confirmsEn: 'No profile package depends on it directly; it comes in with web-UI plugins that declare it as a peer. A CLI-only profile can have none of it, which is why it is not part of the 16.',
     confirmsZh: '没有 profile 包直接依赖它；它随声明它为 peer 的网页界面插件进来。只用命令行的 profile 可以完全没有它，这也是它不在那 16 个里的原因。',
-    versionEn: 'npm publishes 0.2.2-rc.3 (2026-11-13), after 0.2.2-rc.2 on 2026-11-12. `latest` is stale at 0.0.1-rc.1. No `engines.dsh`: it is a component library, and the dsh range is enforced by the plugins that use it.',
-    versionZh: 'npm 上最新是 0.2.2-rc.3（2026-11-13），前一版 0.2.2-rc.2（2026-11-12）。`latest` 停在 0.0.1-rc.1。没有 `engines.dsh`：它是组件库，dsh 区间由用它的插件去约束。',
+    versionEn: 'npm publishes 0.2.2-rc.5 (2026-11-18), after 0.2.2-rc.4 on 2026-11-17. `latest` is stale at 0.0.1-rc.1. No `engines.dsh`: it is a component library, and the dsh range is enforced by the plugins that use it.',
+    versionZh: 'npm 上最新是 0.2.2-rc.5（2026-11-18），前一版 0.2.2-rc.4（2026-11-17）。`latest` 停在 0.0.1-rc.1。没有 `engines.dsh`：它是组件库，dsh 区间由用它的插件去约束。',
     faq: [
       {
         en: { q: 'Do I need to know React to use a plugin that builds on it?', a: 'No. It matters when you write or patch a plugin: the components are already there, and re-implementing a control instead of importing it is how a third-party panel starts looking foreign.' },
