@@ -1,9 +1,8 @@
 {
-  "name": "dsh-handoff",
-  "version": "0.1.5",
-  "private": true,
+  "name": "@mrwilliam/dsh-handoff",
+  "version": "0.1.6",
   "type": "module",
-  "description": "DSH 会话跨机搬运：改写 header.cwd、附件增量、workspace 归位",
+  "description": "把一个 DSH 会话搬到另一台机器继续用：改写 header 的 cwd、带上附件、归进工作区，冲突按帧判新旧",
   "bin": {
     "dsh-handoff": "./bin/dsh-handoff.mjs"
   },
@@ -13,5 +12,26 @@
   "scripts": {
     "status": "node bin/dsh-handoff.mjs status",
     "test": "node --test test/handoff.test.mjs"
-  }
+  },
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "session",
+    "handoff",
+    "sync"
+  ],
+  "homepage": "https://www.dshtoolbox.com/tools/handoff/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FindSomeSkills/Skills",
+    "directory": "dsh-tools/dsh-handoff"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "plugin/",
+    "README.md",
+    "CHANGELOG.md"
+  ]
 }

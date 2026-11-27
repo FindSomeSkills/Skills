@@ -360,7 +360,12 @@ async function cmdConfig(opts) {
   console.log(`设备        ${config.device}`);
   console.log(`中转目录    ${config.mailboxDir}`);
   console.log(`服务端口    ${config.port}`);
-  console.log(`拉起命令    ${config.startCommand.join(' ') || '(未设置，接收时只能手动拉起)'}`);
+  // 拉起命令只在 Windows 上有意义：默认值是一条 schtasks，macOS 上跑不了，
+  // 老版本会照样打印，mac 用户第一次配置就看见一条跑不通的 Windows 命令（实测发现）
+  const startLine = process.platform === 'win32'
+    ? (config.startCommand.join(' ') || '(未设置，接收时只能手动拉起)')
+    : '(只在 Windows 上支持；这台机器接收时需要你手动拉起)';
+  console.log(`拉起命令    ${startLine}`);
   console.log(`接收时      ${config.restart === 'auto' ? '自动停服务、导入、再拉起' : '要求先手动停服务'}`);
   console.log(`映射表      ${(config.cwdMap ?? []).length > 0 ? JSON.stringify(config.cwdMap) : '(空)'}`);
   return 0;

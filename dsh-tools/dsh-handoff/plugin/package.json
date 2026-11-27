@@ -1,6 +1,6 @@
 {
   "name": "dsh-handoff-panel",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "type": "module",
   "description": "会话跨机接力：在输入框下方显示待接收的会话，点一下接收并接着用。",
