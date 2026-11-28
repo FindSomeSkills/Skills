@@ -1,4 +1,6 @@
 ---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import HomePage from '../components/HomePage.astro';
 import SyncHubPage from '../components/SyncHubPage.astro';
@@ -289,15 +291,28 @@ const TOOL_SHOT = {
   kit: 'deai-kit',
   purge: 'session-purge',
 };
+// 截图尺寸按真实 PNG 读：之前写死 1130x900，实际文件是 1695x650 之类，
+// 声明的宽高和真的不一致会让浏览器预留错误空间（CLS），也是审计能查出来的硬伤。
+const pngSize = (publicPath) => {
+  try {
+    const buf = readFileSync(join(process.cwd(), 'public', publicPath.replace(/^\//, '')));
+    if (buf.readUInt32BE(0) !== 0x89504e47) return null;
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  } catch {
+    return null;
+  }
+};
+
 const shotFile = TOOL_SHOT[page];
 const shotSrc = shotFile ? `/images/tools/${lang === 'zh' ? 'zh-' : ''}${shotFile}.png` : null;
+const shotSize = shotSrc ? pngSize(shotSrc) : null;
 ---
 <Base title={pageTitle} description={pageDesc} lang={lang} slug={slug} jsonLd={jsonLd} robots={article?.noindex || noindex ? 'noindex,follow' : 'index,follow'}>
   {page === 'home' && <HomePage lang={lang} />}
   {shotSrc && (
     <figure class="tool-shot">
       <a href={shotSrc} target="_blank" rel="noopener">
-        <img src={shotSrc} alt={lang === 'zh' ? `${t.h1} 界面` : `${t.h1} interface`} loading="lazy" width="1130" height="900" />
+        <img src={shotSrc} alt={lang === 'zh' ? `${t.h1} 界面` : `${t.h1} interface`} loading="lazy" width={shotSize?.width} height={shotSize?.height} />
       </a>
       <figcaption>{lang === 'zh' ? '这就是下面那个工具的界面，浅色主题。点图看原尺寸' : 'This is the tool below, light theme. Click for full size.'}</figcaption>
     </figure>

@@ -22,7 +22,7 @@ export const TODO_BAR_PAGE = {
           '**There is no separate time field.** Write the clock time at the start and it is pulled out:',
           '`09:30` and `9:30` both work, so does the Chinese colon `9：30`. A single-digit hour is normalized to two digits so sorting stays correct.',
           '**Times that cannot exist are not treated as times.** `10:99` and `25:00` stay in the body text where you can see them, instead of silently corrupting the sort order.',
-        ], '09:30 提交 GSC 10 条\n8:00出去玩\n买牛奶'),
+        ], '09:30 submit the GSC entries\n08:00 head out\nbuy milk'),
         S('Finishing something removes it', [
           '**Tick the box and the row disappears after 0.9 seconds.** Scheduled tasks behave the same way — they leave the list once they run. **A list that keeps its finished rows turns into an archive nobody reads.**',
         ]),

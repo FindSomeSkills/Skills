@@ -48,14 +48,13 @@ node src/agent/cli.mjs sync --hub http://<first machine>:7788 --home ~/.dsh`,
           p: [
             'If you would rather have DSH run it, paste this and it will report each step back:',
           ],
-          code: `帮我把 DSH Sync Hub 跑起来，按顺序做，哪一步失败就停下把原文报给我：
+          code: `Start DSH Sync Hub on this machine, in this order, and stop at the first failure with the exact error:
 1. git clone https://github.com/FindSomeSkills/Skills.git dsh-skills
 2. cd dsh-skills/dsh-tools/dsh-sync-hub
-3. node src/hub/server.mjs   （记下监听的地址，默认 7788）
-4. 生成一次性配对码：node src/agent/cli.mjs code --hub http://127.0.0.1:7788
-5. 另一台设备配对：node src/agent/cli.mjs pair --hub http://<第一台地址>:7788 --code <码> --name <设备名>
-6. 同步：node src/agent/cli.mjs sync --hub http://<第一台地址>:7788 --home ~/.dsh
-先把第 3 步的输出和第 4 步的码贴给我，再继续。不要改 ~/.dsh 里的任何文件。`,
+3. node src/hub/server.mjs   (note the address it prints; 7788 by default)
+4. Create a one-time pairing code: node src/agent/cli.mjs code --hub http://127.0.0.1:7788
+5. Pair the other machine: node src/agent/cli.mjs pair --hub http://<first machine>:7788 --code <code> --name <device>
+Paste back the output of step 3 and the code from step 4 before continuing. Do not modify anything under ~/.dsh.`,
         },
         {
           h: 'Updating',

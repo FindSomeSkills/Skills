@@ -346,7 +346,7 @@ export const ERROR_PAGES = {
         S('第一步：确认是哪个 registry 在回答', ['跑这两条对比。第一行如果不是 `https://registry.npmjs.org/`，说明命令行在读镜像。'],
           'npm config get registry\nnpm view @deepseek-ai/dsh dist-tags --registry=https://registry.npmjs.org'),
         S('情况一：镜像还没同步', [
-          '现象：直连 npmjs.org 能打出��本号，但安装照样失败。',
+          '现象：直连 npmjs.org 能打出版本号，但安装照样失败。',
           'npmmirror、cnpm 是延迟同步的。几小时前发布的版本，镜像里可能还没有，而它给出的是「找不到匹配版本」，不是「还没同步」。',
         ], 'npm install @deepseek-ai/dsh@latest --registry=https://registry.npmjs.org'),
         S('情况二：lockfile 钉了一个已经撤掉的版本', [
