@@ -1,0 +1,168 @@
+---
+import { SITE } from '../lib/content.mjs';
+import { OFFPK } from '../lib/content-offpeak.mjs';
+import { judge, ruleSnapshot, VERIFIED_ON, SOURCE, SOURCE_EN, COVERED_YEARS } from '../lib/offpeak-rules.mjs';
+
+const { lang } = Astro.props;
+const t = OFFPK[lang] ?? OFFPK.en;
+const zh = lang === 'zh';
+
+// 构建时先算一次：无 JS 的用户也有答案，只是时间是构建时刻
+const at = new Date();
+const now = judge(at);
+const rule = ruleSnapshot(at);
+
+const local = (date, zone) =>
+  new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-GB', {
+    timeZone: zone,
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date);
+
+const sub = now.holiday === true
+  ? t.subHoliday
+  : now.weekend
+    ? t.subWeekend
+    : now.peak
+      ? t.subPeak
+      : t.subOutside;
+
+const userZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const coverageNote = zh
+  ? `本页节假日日历覆盖 ${COVERED_YEARS.join('、')} 年`
+  : `Holiday calendar on this page covers ${COVERED_YEARS.join(', ')}`;
+---
+
+<h1>{t.h1}</h1>
+<p class="pill ok">{t.status}</p>
+<p class="lede" style="margin-top:16px">{t.lede}</p>
+
+<section
+  class="offpeak-card"
+  data-offpeak
+  data-rule={JSON.stringify(rule)}
+  data-strings={JSON.stringify({
+    yes: t.answerYes,
+    no: t.answerNo,
+    peak: t.subPeak,
+    weekend: t.subWeekend,
+    holiday: t.subHoliday,
+    outside: t.subOutside,
+  })}
+  aria-live="polite"
+>
+  <p class="offpeak-answer" data-offpeak-answer>{now.peak ? t.answerNo : t.answerYes}</p>
+  <p class="offpeak-sub" data-offpeak-sub>{sub}</p>
+  <dl class="offpeak-meta">
+    <div>
+      <dt>{t.nowLabel}</dt>
+      <dd data-offpeak-local>{local(at, userZone)} · {userZone}</dd>
+    </div>
+    <div>
+      <dt>{t.utcLabel}</dt>
+      <dd data-offpeak-utc>{local(at, 'UTC')}</dd>
+    </div>
+  </dl>
+  <p class="offpeak-note" data-offpeak-note>{coverageNote} · {t.refresh}</p>
+</section>
+
+<h2>{t.ruleH}</h2>
+<p>{t.ruleP}</p>
+<table>
+  <thead>
+    <tr>{t.tableHead.map((h) => <th>{h}</th>)}</tr>
+  </thead>
+  <tbody>
+    {t.rows.map((row) => (
+      <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
+    ))}
+  </tbody>
+</table>
+
+<h2>{t.priceH}</h2>
+<p>{t.priceP}</p>
+<table>
+  <thead>
+    <tr>
+      <th>{zh ? '项目' : 'Item'}</th>
+      <th>{zh ? '空闲时段' : 'Off-peak'}</th>
+      <th>{zh ? '高峰时段' : 'Peak'}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {t.priceTable.map(([item, off, peak]) => (
+      <tr><td>{item}</td><td>{off}</td><td>{peak}</td></tr>
+    ))}
+  </tbody>
+</table>
+<p class="panel-note">{t.priceUnit}</p>
+
+<h2>{t.scriptH}</h2>
+<p>{t.scriptP}</p>
+<pre><code>{t.scriptCode}</code></pre>
+<p><a class="btn-link" href="/tools/offpeak/rule.json">{zh ? '打开 rule.json' : 'Open rule.json'}</a></p>
+
+<h2>{t.gapsH}</h2>
+<ul>
+  {t.gaps.map((line) => <li>{line}</li>)}
+</ul>
+
+<h2>{t.srcH}</h2>
+<p>{t.srcP}</p>
+<ul>
+  <li>{t.checked}：<strong>{VERIFIED_ON}</strong></li>
+  <li><a href={zh ? SOURCE : SOURCE_EN}>{t.official}</a></li>
+</ul>
+
+<script is:inline>
+  (() => {
+    const el = document.querySelector('[data-offpeak]');
+    if (!el) return;
+    const rule = JSON.parse(el.getAttribute('data-rule'));
+    const words = JSON.parse(el.getAttribute('data-strings'));
+    const answer = el.querySelector('[data-offpeak-answer]');
+    const sub = el.querySelector('[data-offpeak-sub]');
+    const localEl = el.querySelector('[data-offpeak-local]');
+    const utcEl = el.querySelector('[data-offpeak-utc]');
+
+    const HOURS = rule.peakUtcMinutes;
+    const WEEKDAYS = rule.peakWeekdays;
+
+    function state(at) {
+      const m = at.getUTCHours() * 60 + at.getUTCMinutes();
+      const day = at.getUTCDay();
+      const md = at.toISOString().slice(5, 10);
+      const year = String(at.getUTCFullYear());
+      const table = rule.holidays[year];
+      const holiday = table ? table.includes(md) : null;
+      const inWindow = HOURS.some(([a, b]) => m >= a && m < b);
+      const peak = holiday !== true && WEEKDAYS.includes(day) && inWindow;
+      const weekend = day === 0 || day === 6;
+      return { peak, holiday, weekend };
+    }
+
+    const lang = document.documentElement.lang;
+    const fmt = (at, zone) =>
+      new Intl.DateTimeFormat(lang, {
+        timeZone: zone, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false,
+      }).format(at);
+
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    function paint() {
+      const at = new Date();
+      const s = state(at);
+      answer.textContent = s.peak ? words.no : words.yes;
+      sub.textContent = s.holiday ? words.holiday : s.weekend ? words.weekend : s.peak ? words.peak : words.outside;
+      localEl.textContent = fmt(at, zone) + ' · ' + zone;
+      utcEl.textContent = fmt(at, 'UTC');
+      answer.parentElement.dataset.peak = String(s.peak);
+    }
+
+    paint();
+    setInterval(paint, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); });
+  })();
+</script>

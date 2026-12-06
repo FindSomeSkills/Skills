@@ -40,6 +40,15 @@ const FORBIDDEN = [
 
 const internalLinks = new Set();
 
+// 合并掉的旧地址在 public/_redirects 里写了 301，站内链接指向它们不算死链
+const redirects = new Set();
+try {
+  for (const line of readFileSync(`${ROOT}/_redirects`, 'utf8').split('\n')) {
+    const m = /^(\/[^\s]*)\s+\/[^\s]*\s+30[12]$/.exec(line.trim());
+    if (m) redirects.add(m[1]);
+  }
+} catch {}
+
 for (const file of pages) {
   const rel = '/' + relative(ROOT, file).split('\\').join('/');
   const html = readFileSync(file, 'utf8');
@@ -99,7 +108,8 @@ for (const file of pages) {
   const dateHit = /(?:最后更新|Last updated): (\d{4}-\d{2}-\d{2})/.exec(html);
   if (dateHit) {
     const d = dateHit[1];
-    if (d > '2026-11-28') fails.push(`${rel} 页脚日期在未来：${d}`);
+    const today = new Date().toISOString().slice(0, 10);
+    if (d > today) fails.push(`${rel} 页脚日期在未来：${d}`);
     if (d < '2026-08-01') fails.push(`${rel} 页脚日期过早：${d}`);
   } else if (rel !== '/404.html') {
     fails.push(`${rel} 没有页脚日期`);
@@ -110,7 +120,7 @@ for (const file of pages) {
 for (const href of internalLinks) {
   stat.links += 1;
   const target = href.endsWith('/') ? `${ROOT}${href}index.html` : `${ROOT}${href}`;
-  if (!existsSync(target) && !existsSync(`${ROOT}${href}/index.html`)) {
+  if (!existsSync(target) && !existsSync(`${ROOT}${href}/index.html`) && !redirects.has(href)) {
     fails.push(`死链 ${href}`);
   }
 }
@@ -124,6 +134,7 @@ const PAGE_OF = {
   zstd: 'tools/zstd-frame-inspector', budget: 'tools/context-budget', purge: 'tools/session-purge',
   doctor: 'tools/session-index-doctor', skills: 'tools/skill-load-audit', kit: 'tools/deai-kit',
   handoff: 'tools/handoff',
+  offpeak: 'tools/offpeak',
 };
 for (const key of prompts) {
   const dir = PAGE_OF[key];

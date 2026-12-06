@@ -25,6 +25,14 @@ export const TOOLS = [
     meta: { en: 'Carry one session to another machine', zh: '把一个会话搬到另一台机器' },
   },
   {
+    slug: 'offpeak',
+    name: 'Off-peak Check',
+    kind: 'tool',
+    status: 'stable',
+    live: true,
+    meta: { en: 'Is DeepSeek half price right now', zh: 'DeepSeek 现在是五折时段吗' },
+  },
+  {
     slug: 'zstd-frame-inspector',
     name: 'Zstd Frame Inspector',
     kind: 'tool',
@@ -98,6 +106,7 @@ export const TOOLS = [
 export const COPY = {
   en: {
     handoff: HANDOFF.en,
+    offpeak: OFFPK.en,
     nav: { home: 'Home', tools: 'Tools', guides: 'Guides', plugins: 'Plugins', feedback: 'Feedback', github: 'GitHub', lang: '中文', deai: 'De-AI' },
     kitStrip: 'Try the De-AI Kit in your browser: paste text or CSS, get the lines that read like a template',
     footer: {
@@ -110,7 +119,7 @@ export const COPY = {
       h1: 'Tools and guides for DeepSeek Harness',
       lede: 'DSH Toolbox is a free set of tools for DeepSeek Harness: browser pages that read session files, check the session index and estimate context cost, plus a self-hosted command-line tool for syncing sessions between machines.',
       toolsH: 'The tools',
-      toolsNote: 'Ten tools are live; more land as usage shows',
+      toolsNote: 'Eleven tools are live; more land as usage shows',
       whyH: 'Why these tools',
       why: [
         {
@@ -242,6 +251,7 @@ export const COPY = {
 
   zh: {
     handoff: HANDOFF.zh,
+    offpeak: OFFPK.zh,
     nav: { home: '首页', tools: '工具', guides: '指南', plugins: '插件', feedback: '反馈', github: 'GitHub', lang: 'English', deai: 'De-AI' },
     kitStrip: '在浏览器里试 De-AI Kit：贴文字或 CSS，直接看出哪几行像模板',
     footer: {
@@ -254,7 +264,7 @@ export const COPY = {
       h1: 'DeepSeek Harness 工具与使用指南',
       lede: 'DSH Toolbox 是一组面向 DeepSeek Harness 的免费工具：浏览器里的页面读会话文件、检查会话索引、估算上下文开销，另有一个自托管的命令行工具做跨机器会话同步。',
       toolsH: '工具',
-      toolsNote: '十个工具已上线，之后按使用情况扩展',
+      toolsNote: '十一个工具已上线，之后按使用情况扩展',
       whyH: '为什么做这些工具',
       why: [
         {
@@ -387,8 +397,10 @@ export const COPY = {
 
 import { PLUGINS } from './content-plugins.mjs';
 import { HANDOFF } from './content-handoff.mjs';
+import { OFFPK } from './content-offpeak.mjs';
 import { EXPANDED as EXPANDED_PLUGINS } from './plugin-page.mjs';
 import { COMMUNITY } from './content-community.mjs';
+import { isMerged } from './merged-community.mjs';
 
 export function pageList() {
   return [
@@ -396,6 +408,8 @@ export function pageList() {
     { slug: 'zh', lang: 'zh', page: 'home' },
     { slug: 'sync-hub', lang: 'en', page: 'syncHub' },
     { slug: 'zh/sync-hub', lang: 'zh', page: 'syncHub' },
+    { slug: 'tools/offpeak', lang: 'en', page: 'offpeak' },
+    { slug: 'zh/tools/offpeak', lang: 'zh', page: 'offpeak' },
     { slug: 'tools/handoff', lang: 'en', page: 'handoff' },
     { slug: 'zh/tools/handoff', lang: 'zh', page: 'handoff' },
     { slug: 'tools/zstd-frame-inspector', lang: 'en', page: 'zstd' },
@@ -478,7 +492,7 @@ export function pageList() {
     { slug: 'zh/compare/vs-codex-harness', lang: 'zh', page: 'article' },
     { slug: 'compare/vs-opencode', lang: 'en', page: 'article' },
     { slug: 'zh/compare/vs-opencode', lang: 'zh', page: 'article' },
-    ...COMMUNITY.flatMap((p) => [
+    ...COMMUNITY.filter((p) => !isMerged(p.owner, p.slug)).flatMap((p) => [
       { slug: `plugins/${p.owner}/${p.slug}`, lang: 'en', page: 'community' },
       { slug: `zh/plugins/${p.owner}/${p.slug}`, lang: 'zh', page: 'community' },
     ]),

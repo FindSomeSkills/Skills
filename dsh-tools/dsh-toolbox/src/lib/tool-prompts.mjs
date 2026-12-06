@@ -1,6 +1,26 @@
 // 六个纯页面工具的「使用提示词」。它们没有 npm 包、没有独立仓库，
 // 所以不写安装命令；这里写的是把页面交给 DSH 或同事时可以直接粘的那段话。
 export const TOOL_PROMPTS = {
+  offpeak: {
+    zh: {
+      url: 'https://www.dshtoolbox.com/zh/tools/offpeak/',
+      steps: [
+        '打开页面，看最上面那一行结论：是五折还是全价',
+        '如果我要靠代码判断，取 `rule.json` 里的时段与节假日表，自己算，不要缓存结论',
+        '把结论和「核对日期」一起告诉我；日期早于官方最新公告时提醒我重新核对',
+      ],
+      note: '页面只回答「此刻是不是五折」，不预测、不劝你什么时候干活。规则编译在页面里，不请求接口。',
+    },
+    en: {
+      url: 'https://www.dshtoolbox.com/tools/offpeak/',
+      steps: [
+        'Open the page and read the answer at the top: half price or full price',
+        'If code is doing the deciding, take the schedule and holiday table from `rule.json` and compute it yourself — do not cache the answer',
+        'Report the answer together with the checked date, and warn me when that date is older than the latest official announcement',
+      ],
+      note: 'The page answers one question: is it half price right now. No forecast, no advice. The rule is compiled into the page; nothing is fetched.',
+    },
+  },
   handoff: {
     zh: {
       mode: 'cli',

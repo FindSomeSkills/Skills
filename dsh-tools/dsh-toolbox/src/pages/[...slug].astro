@@ -1,7 +1,7 @@
 ---
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
+import OffpeakPage from '../components/OffpeakPage.astro';
+import { isMerged } from '../lib/merged-community.mjs';
 import HomePage from '../components/HomePage.astro';
 import SyncHubPage from '../components/SyncHubPage.astro';
 import HandoffPage from '../components/HandoffPage.astro';
@@ -80,6 +80,7 @@ const ERROR_SIBLINGS = lang === 'zh'
       { label: '--host 拒绝 0.0.0.0', href: '/zh/guides/errors/host-wildcard-rejected/' },
       { label: 'no matching version found for @deepseek-ai/dsh@*', href: '/zh/guides/errors/no-matching-version/' },
       { label: 'zsh: command not found: dsh', href: '/zh/guides/errors/command-not-found-dsh/' },
+      { label: 'profile "desktop" 被桌面应用独占', href: '/zh/guides/errors/profile-managed-by-electron/' },
       { label: '回到报错总览', href: '/zh/guides/errors/' },
     ]
   : [
@@ -90,6 +91,7 @@ const ERROR_SIBLINGS = lang === 'zh'
       { label: '--host refuses 0.0.0.0', href: '/guides/errors/host-wildcard-rejected/' },
       { label: 'no matching version found for @deepseek-ai/dsh@*', href: '/guides/errors/no-matching-version/' },
       { label: 'zsh: command not found: dsh', href: '/guides/errors/command-not-found-dsh/' },
+      { label: 'profile "desktop" is managed exclusively by the Electron application', href: '/guides/errors/profile-managed-by-electron/' },
       { label: 'Back to the error overview', href: '/guides/errors/' },
     ];
 const errorSiblings = baseSlug.startsWith('guides/errors/')
@@ -142,7 +144,7 @@ const faqLd = Array.isArray(faqItems) && faqItems.length > 0
     }
   : null;
 
-const breadcrumb = {
+const breadcrumb = (slug === '' || slug === 'zh') ? null : {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: copy.nav.home, item: `${base}/${lang === 'zh' ? 'zh/' : ''}` },
@@ -170,6 +172,8 @@ const software = isToolPage
       dateModified: updatedFor(baseSlug),
       datePublished: updatedFor(baseSlug),
       operatingSystem: 'Windows, macOS, Linux, Android',
+      image: `${base}/og.png`,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       description: t.desc,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       isAccessibleForFree: true,
@@ -204,6 +208,8 @@ const software = isToolPage
       }
     : null;
 
+const NO_PAGE_PKGS = new Set(['dsh-session','dsh-compaction','dsh-tools','dsh-skill','dsh-fs','dsh-shell','dsh-sandbox','dsh-jobs','dsh-web','dsh-workspace']);
+
 const collection = isPluginsIndex
   ? {
       '@type': 'CollectionPage',
@@ -211,6 +217,7 @@ const collection = isPluginsIndex
       url: pageUrl,
       description: t.desc,
       inLanguage: lang === 'zh' ? 'zh-Hans' : 'en',
+      image: `${base}/og.png`,
       mainEntity: {
         '@type': 'ItemList',
         numberOfItems: PLUGINS.length + COMMUNITY.length,
@@ -219,13 +226,17 @@ const collection = isPluginsIndex
             '@type': 'ListItem',
             position: i + 1,
             name: p.pkg,
-            url: `${base}${lang === 'zh' ? '/zh' : ''}/plugins/${p.slug}/`,
+            url: NO_PAGE_PKGS.has(p.slug)
+              ? `${base}${lang === 'zh' ? '/zh' : ''}/guides/capability-seams/`
+              : `${base}${lang === 'zh' ? '/zh' : ''}/plugins/${p.slug}/`,
           })),
           ...COMMUNITY.map((c, i) => ({
             '@type': 'ListItem',
             position: PLUGINS.length + i + 1,
             name: c.pkg,
-            url: `${base}${lang === 'zh' ? '/zh' : ''}/plugins/${c.owner}/${c.slug}/`,
+            url: isMerged(c.owner, c.slug)
+              ? `${base}${lang === 'zh' ? '/zh' : ''}/plugins/`
+              : `${base}${lang === 'zh' ? '/zh' : ''}/plugins/${c.owner}/${c.slug}/`,
           })),
         ],
       },
@@ -254,11 +265,18 @@ const techArticle = isArticlePage
       '@type': 'TechArticle',
       headline: t.h1,
       description: t.desc,
+      url: pageUrl,
+      image: `${base}/og.png`,
       datePublished: PUBLISHED_ON[baseSlug] ?? '2026-11-13',
       dateModified: updatedFor(baseSlug),
       inLanguage: lang === 'zh' ? 'zh-Hans' : 'en',
       author: { '@type': 'Organization', name: SITE.name, url: `${base}/` },
-      publisher: { '@type': 'Organization', name: SITE.name, url: `${base}/` },
+      publisher: {
+        '@type': 'Organization',
+        name: SITE.name,
+        url: `${base}/`,
+        logo: { '@type': 'ImageObject', url: `${base}/og.png` },
+      },
       about: { '@type': 'SoftwareApplication', name: 'DeepSeek Harness' },
       mainEntityOfPage: pageUrl,
     }
@@ -281,45 +299,13 @@ const contentId = CONTENT_ID[page];
 const pageTitle = t.title ?? `${t.h1} — ${SITE.name}`;
 const pageDesc = t.desc ?? `${t.lede}`.slice(0, 155);
 
-// 工具页的界面截图：文件名固定，中英各一套，缺图就不渲染
-const TOOL_SHOT = {
-  syncHub: 'sync-hub',
-  zstd: 'zstd-frame-inspector',
-  budget: 'context-budget',
-  doctor: 'session-index-doctor',
-  skills: 'skill-load-audit',
-  kit: 'deai-kit',
-  purge: 'session-purge',
-};
-// 截图尺寸按真实 PNG 读：之前写死 1130x900，实际文件是 1695x650 之类，
-// 声明的宽高和真的不一致会让浏览器预留错误空间（CLS），也是审计能查出来的硬伤。
-const pngSize = (publicPath) => {
-  try {
-    const buf = readFileSync(join(process.cwd(), 'public', publicPath.replace(/^\//, '')));
-    if (buf.readUInt32BE(0) !== 0x89504e47) return null;
-    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
-  } catch {
-    return null;
-  }
-};
-
-const shotFile = TOOL_SHOT[page];
-const shotSrc = shotFile ? `/images/tools/${lang === 'zh' ? 'zh-' : ''}${shotFile}.png` : null;
-const shotSize = shotSrc ? pngSize(shotSrc) : null;
 ---
 <Base title={pageTitle} description={pageDesc} lang={lang} slug={slug} jsonLd={jsonLd} robots={article?.noindex || noindex ? 'noindex,follow' : 'index,follow'}>
   {page === 'home' && <HomePage lang={lang} />}
-  {shotSrc && (
-    <figure class="tool-shot">
-      <a href={shotSrc} target="_blank" rel="noopener">
-        <img src={shotSrc} alt={lang === 'zh' ? `${t.h1} 界面` : `${t.h1} interface`} loading="lazy" width={shotSize?.width} height={shotSize?.height} />
-      </a>
-      <figcaption>{lang === 'zh' ? '这就是下面那个工具的界面，浅色主题。点图看原尺寸' : 'This is the tool below, light theme. Click for full size.'}</figcaption>
-    </figure>
-  )}
   <div class="tool-region" data-tool-region>
   {page === 'syncHub' && <SyncHubPage lang={lang} />}
   {page === 'handoff' && <HandoffPage lang={lang} />}
+  {page === 'offpeak' && <OffpeakPage lang={lang} />}
   {page === 'zstd' && <ZstdInspector lang={lang} />}
   {page === 'budget' && <ContextBudget lang={lang} />}
   {page === 'doctor' && <IndexDoctor lang={lang} />}
@@ -336,7 +322,7 @@ const shotSize = shotSrc ? pngSize(shotSrc) : null;
   {['zstd', 'budget', 'doctor', 'skills', 'kit', 'purge'].includes(page) && (
     <p class="tool-feedback">
       <a
-        href={`${lang === 'zh' ? '/zh' : ''}/feedback/?tool=${encodeURIComponent(t.h1)}`}
+        href={`${lang === 'zh' ? '/zh' : ''}/feedback/#tool=${encodeURIComponent(t.h1)}`}
         target="_blank"
         rel="noopener noreferrer"
       >
