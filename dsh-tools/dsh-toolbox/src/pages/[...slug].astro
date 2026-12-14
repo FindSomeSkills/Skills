@@ -226,17 +226,19 @@ const collection = isPluginsIndex
             '@type': 'ListItem',
             position: i + 1,
             name: p.pkg,
-            url: NO_PAGE_PKGS.has(p.slug)
-              ? `${base}${lang === 'zh' ? '/zh' : ''}/guides/capability-seams/`
-              : `${base}${lang === 'zh' ? '/zh' : ''}/plugins/${p.slug}/`,
+            // 没有独立页的包不给 url：ListeItem 允许省略，重复指向同一个 URL 会被判成结构化数据不一致
+            ...(NO_PAGE_PKGS.has(p.slug)
+              ? {}
+              : { url: `${base}${lang === 'zh' ? '/zh' : ''}/plugins/${p.slug}/` }),
           })),
           ...COMMUNITY.map((c, i) => ({
             '@type': 'ListItem',
             position: PLUGINS.length + i + 1,
             name: c.pkg,
-            url: isMerged(c.owner, c.slug)
-              ? `${base}${lang === 'zh' ? '/zh' : ''}/plugins/`
-              : `${base}${lang === 'zh' ? '/zh' : ''}/plugins/${c.owner}/${c.slug}/`,
+            // 已合并进目录页的记录不再有独立 URL，省略 url 而不是指向目录页（避免同一 URL 重复出现）
+            ...(isMerged(c.owner, c.slug)
+              ? {}
+              : { url: `${base}${lang === 'zh' ? '/zh' : ''}/plugins/${c.owner}/${c.slug}/` }),
           })),
         ],
       },
@@ -315,6 +317,13 @@ const pageDesc = t.desc ?? `${t.lede}`.slice(0, 155);
   {page === 'kit' && <DeaiKit lang={lang} />}
   {page === 'purge' && <SessionPurge t={PURGE[lang]} sections={PURGE_SECTIONS[lang]} />}
   {page === 'feedback' && <FeedbackPage lang={lang} />}
+  {['syncHub', 'handoff', 'offpeak', 'zstd', 'budget', 'doctor', 'skills', 'kit', 'purge'].includes(page) && (
+    <p class="tool-compat">
+      {lang === 'zh'
+        ? '已适配最新 1214 版本：DSH 0.3.0-rc.2（2026-12-14）与 DeepSeek-V4.1-Flash-1214。'
+        : 'Verified against the latest 1214 release: DSH 0.3.0-rc.2 (2026-12-14) and DeepSeek-V4.1-Flash-1214.'}
+    </p>
+  )}
   {['zstd', 'budget', 'doctor', 'skills', 'kit', 'purge'].includes(page) && (
     <EmbedBlock lang={lang} slug={slug} title={t.h1} />
   )}

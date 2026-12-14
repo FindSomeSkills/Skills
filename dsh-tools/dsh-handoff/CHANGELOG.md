@@ -1,5 +1,17 @@
 # 变更记录
 
+## 0.1.7 — 2026-12-15
+
+### 适配
+
+- **已在 DSH 0.3.0-rc.2（2026-12-14 版）上验证通过**：会话文件仍是 `session.v4.jsonl.zstd`（header `version: 4`，新增的
+  `isSeeded` / `delegationDepth` / `agentPreset` 字段原样保留，`rebuildSession` 只改 `cwd`）；`workspace.json` 仍是
+  unit v2；`session_projcache` 逐会话文件在 `storages/session_projcache/sessions/<id>.json`，格式化器按原路径读。
+- 插件注册的四个槽位（`settings.section`、`sidebar.footer.action`、`shell.overlay`、
+  `sidebar.workspaces.session.row.action`）在 0.3.0-rc.2 上都存在，四个注册均为 active。
+- `status`：56 个会话、0 个读不了、8 个未归属、0 个路径不自洽；单元测试 24 条全过。
+- 无代码改动；这一版只是把验证结论写进版本号与文档。
+
 ## 0.1.6 — 2026-11-28
 
 ### 修

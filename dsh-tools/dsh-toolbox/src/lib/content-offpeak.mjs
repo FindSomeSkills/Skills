@@ -29,7 +29,7 @@ export const OFFPK = {
       ['Chinese public holidays', 'all day', 'all day', 'Half price'],
     ],
     priceH: 'What half price means',
-    priceP: 'Half applies to model tokens: cached input, uncached input and output all drop by half. The speech APIs have a separate limited-time discount that has nothing to do with the clock, and search or fetch is billed per call — neither is affected by the window.',
+    priceP: 'Half applies to model tokens: cached input, uncached input and output all drop by half. The speech APIs have a separate limited-time discount that has nothing to do with the clock, and search or fetch is billed per call — neither is affected by the window. Checked 2026-12-15: deepseek-flash now serves DeepSeek-V4.1-Flash-1214, with the same call name and the same prices.',
     priceTable: [
       ['deepseek-flash cached input', '0.02', '0.04'],
       ['deepseek-flash uncached input', '1', '2'],
@@ -96,7 +96,7 @@ console.log(peak ? 'peak' : 'half price');`,
       ['中国法定节假日', '全天', '全天', '五折'],
     ],
     priceH: '五折指什么',
-    priceP: '指模型 token：缓存命中输入、缓存未命中输入、输出都减半。语音接口另有一个限时折扣，跟时段无关；搜索与抓取按次计费，也不受时段影响。',
+    priceP: '指模型 token：缓存命中输入、缓存未命中输入、输出都减半。语音接口另有一个限时折扣，跟时段无关；搜索与抓取按次计费，也不受时段影响。2026-12-15 核对：deepseek-flash 当前的模型版本是 DeepSeek-V4.1-Flash-1214，调用名与价格都没变。',
     priceTable: [
       ['deepseek-flash 缓存命中输入', '0.02', '0.04'],
       ['deepseek-flash 未命中输入', '1', '2'],

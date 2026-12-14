@@ -71,6 +71,7 @@ S('Requirements', [
           'DeepSeek Harness `>= 0.2.0-rc.1` and a Web profile: the pocket renders inside the composer and needs the conversation slots plus a web server.',
           'Windows, macOS and Linux run the same file. The interface language follows the DSH setting.',
           'The Desktop client is untested. The slot tree is probably the same, and “probably” is not verified, so it is not claimed.',
+          'Verified on the latest 1214 release: DSH 0.3.0-rc.2 (2026-12-14). The composer slots are unchanged.',
         ]),
         S('What it deliberately does not do', [
           '**No tags, folders, import wizard or recycle bin.** Each one needs a panel, and a panel needs a decision every time you save; this tool exists so there is nothing to decide.',
@@ -155,6 +156,7 @@ S('运行要求', [
           'DeepSeek Harness `>= 0.2.0-rc.1`，Web profile：口袋渲染在输入框里，要用会话插槽和 web 服务。',
           'Windows、macOS、Linux 跑的是同一份代码。界面语言跟随 DSH 的设置。',
           '桌面客户端没验证过。插槽树大概率一样，但「大概率」不等于验证过，所以不写支持。',
+          '已在最新 1214 版本上验证：DSH 0.3.0-rc.2（2026-12-14）。输入框插槽没有变化。',
         ]),
         S('它刻意不做什么', [
           '**不做标签、文件夹、导入向导、回收站。** 这些每一样都要求一个面板，而面板要求你每次保存都做一次决定；这个工具就是为了让你没有决定可做。',

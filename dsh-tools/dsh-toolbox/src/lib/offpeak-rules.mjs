@@ -6,7 +6,7 @@
 //   其余时段（含周末与中国法定节假日全天）为空闲时段，价格是高峰的一半。
 // 同一页英文版用 UTC 表述：01:00–04:00、06:00–10:00。
 
-export const VERIFIED_ON = '2026-12-06';
+export const VERIFIED_ON = '2026-12-15';
 export const SOURCE = 'https://api-docs.deepseek.com/zh-cn/quick_start/pricing/';
 export const SOURCE_EN = 'https://api-docs.deepseek.com/quick_start/pricing/';
 

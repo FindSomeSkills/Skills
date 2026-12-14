@@ -78,6 +78,7 @@ S('Requirements', [
           'DeepSeek Harness `>= 0.2.0-rc.1` for the `shell.overlay` slot and `ctx.webServer`. A Web profile is required: CLI-only profiles have no web server, so the browser half has nothing to render into.',
           'No platform code. Windows, macOS and Linux run the same file; the interface language follows whatever DSH is set to.',
           'The Desktop client is untested. The slot tree is probably the same, but "probably" is not "verified", so it is not claimed.',
+          'Verified on the latest 1214 release: DSH 0.3.0-rc.2 (2026-12-14). The `shell.overlay` slot and `ctx.webServer` are unchanged.',
         ]),
         S('What it deliberately does not do', [
           '**No reminders** — DSH already schedules work, and a second reminder system would fight it.',
@@ -169,6 +170,7 @@ S('运行要求', [
           '需要 DeepSeek Harness `>= 0.2.0-rc.1`，因为要用 `shell.overlay` 插槽和 `ctx.webServer`。必须是 Web profile：纯命令行的 profile 没有 web server，浏览器那一半无处可挂。',
           '没有平台相关代码。Windows、macOS、Linux 跑的是同一份文件；界面语言跟随 DSH 的设置。',
           'Desktop 客户端没测过。插槽树大概率一样，但「大概率」不等于验证过，所以不写支持。',
+          '已在最新 1214 版本上验证：DSH 0.3.0-rc.2（2026-12-14）。`shell.overlay` 插槽和 `ctx.webServer` 没有变化。',
         ]),
         S('它刻意不做什么', [
           '**不做提醒。** DSH 自己会排任务，再加一套提醒只会打架。',

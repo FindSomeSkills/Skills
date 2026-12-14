@@ -1,6 +1,6 @@
 {
   "name": "@mrwilliam/dsh-handoff",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "type": "module",
   "description": "把一个 DSH 会话搬到另一台机器继续用：改写 header 的 cwd、带上附件、归进工作区，冲突按帧判新旧",
   "bin": {

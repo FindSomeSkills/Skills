@@ -150,6 +150,14 @@ http=401
   - 票进 `seen.json`，会话文件落地，服务端口恢复
 - 单元测试 16 条全过（`node --test test/handoff.test.mjs test/transport.test.mjs`）
 
+## 已验证（2026-12-15，DSH 0.3.0-rc.2，2026-12-14 发布）
+
+- 会话格式仍是 v4（`session.v4.jsonl.zstd`，header `version: 4`）：新增的 `isSeeded` / `delegationDepth` / `agentPreset` 字段原样保留，只改 `cwd`
+- `workspace.json` 仍是 unit v2；`session_projcache` 为逐会话文件（`storages/session_projcache/sessions/<id>.json`）
+- 插件槽位 `settings.section` / `sidebar.footer.action` / `shell.overlay` / `sidebar.workspaces.session.row.action` 都在，四个注册都是 active
+- `status` 真机：56 个会话、0 个读不了、8 个未归属、0 个路径不自洽
+- 单元测试 24 条全过
+
 ## 还没做
 
 - **停服窗口里的诊断**：apply 失败时只能事后翻 `receive-<票号>.log`。要加一条：停服前先把

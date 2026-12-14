@@ -1,12 +1,13 @@
 // 接力（dsh-handoff）页面文案。中英各一份，结构对称，英文页不出现中文。
-// 每条结论都对应一次实测：Windows 0.2.2-rc.5 / macOS 0.2.2-rc.5，2026-11-28。
+// 每条结论都对应一次实测：Windows 0.2.2-rc.5 / macOS 0.2.2-rc.5，2026-11-28；
+// 2026-12-15 在 DSH 0.3.0-rc.2（2026-12-14 版）复测：会话格式仍 v4、workspace 仍 v2、插件槽位不变。
 
 export const HANDOFF = {
   en: {
     title: 'dsh-handoff — carry a DSH session to another machine',
     desc: 'Move one DSH session to another computer and keep talking to it: rewrite the header cwd, carry the attachments, file it into the right workspace, and judge conflicts by frame.',
     h1: 'Carry a session to the other machine',
-    status: 'v0.1.6 · Windows and macOS',
+    status: 'v0.1.7 · Windows and macOS · DSH 0.3.0-rc.2 verified',
     lede:
       'A session file is not portable on its own. Its first line records an absolute cwd, and DSH derives both the folder it must live in and the workspace it belongs to from that one string. Copy the file without changing it and the session either fails the identity check or lands outside every workspace. This tool rewrites that single field, moves the file to the matching folder, copies the attachments it references, and adds the id to the workspace that owns that path.',
       setupH: 'First run',
@@ -53,7 +54,7 @@ export const HANDOFF = {
       removeP: 'Uninstalling the command line leaves the mailbox and the imported sessions alone. The plugin is a single directory inside the profile.',
       removeCode: 'npm rm -g @mrwilliam/dsh-handoff\ndash plugin --profile web remove dsh-handoff-panel',
       reqH: 'Requirements and licence',
-      reqP: 'Node.js 22.15 or newer and git on both machines. Session format v4. MIT licensed; the source is one directory in the Skills repository.',
+    reqP: 'Node.js 22.15 or newer and git on both machines. Session format v4. Verified on DSH 0.3.0-rc.2 (the 2026-12-14 release). MIT licensed; the source is one directory in the Skills repository.',
     stepsH: 'Three commands and one click',
     steps: [
       {
@@ -106,7 +107,7 @@ export const HANDOFF = {
     title: '接力 dsh-handoff — 把一个 DSH 会话搬到另一台机器继续用',
     desc: '把一个 DSH 会话搬到另一台电脑接着聊：改写 header 里的 cwd、带上附件、归进对应工作区，冲突按帧判新旧。',
     h1: '把一个会话搬到另一台机器',
-    status: 'v0.1.6 · Windows 与 macOS',
+    status: 'v0.1.7 · Windows 与 macOS · 已适配 DSH 0.3.0-rc.2',
     lede:
       '会话文件本身不便携。第一行记着一个绝对路径，DSH 用它推导文件该放哪、归哪个工作区；原样拷过去，要么过不了身份校验，要么落在所有工作区之外。这个工具只改那一个字段，把文件挪到对应的目录，拷上它引用的附件，再把 id 写进管这个路径的工作区。',
       setupH: '第一次配置',
@@ -153,7 +154,7 @@ export const HANDOFF = {
       removeP: '卸掉命令行不会动中转仓库和已导入的会话；插件只是 profile 里的一个目录。',
       removeCode: 'npm rm -g @mrwilliam/dsh-handoff\ndash plugin --profile web remove dsh-handoff-panel',
       reqH: '要求与许可',
-      reqP: '两台机器都要 Node.js 22.15 或更高版本和 git；会话格式 v4；MIT 许可，源码是 Skills 仓库里的一个目录。',
+    reqP: '两台机器都要 Node.js 22.15 或更高版本和 git；会话格式 v4；已在 DSH 0.3.0-rc.2（2026-12-14 版）上验证；MIT 许可，源码是 Skills 仓库里的一个目录。',
     stepsH: '三条命令，一次点击',
     steps: [
       {
