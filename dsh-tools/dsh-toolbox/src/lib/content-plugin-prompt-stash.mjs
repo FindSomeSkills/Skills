@@ -17,10 +17,6 @@ export const PROMPT_STASH_PAGE = {
         S('Any number of machines, synced automatically', [
           '**Automatic, not a button.** A change is pushed three seconds later; open the panel and it has already pulled. No upload, no export file, no “send to device”. **It happens in the background without interrupting typing, and a failure turns the footer red instead of failing silently.**',
           'This is the case it is built for: a desktop at home, a laptop at work, a Mac in another room, maybe a spare machine you only open once a month. **Each one points at the same private repository and keeps a full copy**, so the pocket you saved to at noon is on the machine you open at night, without thinking about it.',
-          '![The pocket on Windows: two prompts, and Backup/Restore with the sync time in the footer](/images/dsh-prompt-pocket-sync-en.png)',
-          'The screenshot is the real panel on Windows, with the interface in Chinese because this host runs in Chinese: two prompts, and the footer showing the last sync time (06:41). A third machine shows the same list after its first sync.',
-          '![The same two prompts on a Mac, in English](/images/dsh-prompt-pocket-sync-mac-en-2.png)',
-          'A Mac with the same two prompts. Its footer reads `Sync · 08:24` because each machine shows its own last merge time, not the other machine’s.',
                     '**Any number of devices.** Each machine points at the same private repository and keeps a full copy. Two, five, ten — nothing counts devices, and there is no server of ours in the middle.',
           '**The cadence, precisely.** Push three seconds after a change. Pull at launch, when the panel opens and the last sync is older than 30 seconds, and every five minutes. Worst case while idle: five minutes. Open the panel and it is current.',
           '**What travels:** the prompt text, its title, which drawer it belongs to (General, or a specific project), how often it was used, the previous version kept by ✦, and deletions.',
@@ -33,6 +29,7 @@ export const PROMPT_STASH_PAGE = {
         S('What it looks like', [
           '![The prompt pocket open over a session: a search box, two drawers, one saved prompt and the floating dot](/images/dsh-prompt-pocket.png)',
           'A 320px card: one search box, two drawers, one line per prompt, and a 24px dot you can drop anywhere on screen. **The dot does not take part in layout** — it sits in a fixed overlay, so opening it never reflows the conversation.',
+          'Open it with `Ctrl+Shift+P` or the dot. Type to filter; `Enter` puts a prompt at the caret, and `Alt+Enter` replaces the whole draft. To save what is in the composer, press `Ctrl+Shift+S` while typing, or click **Save current input** at the top of the panel. Either saves the selected text if there is a selection, otherwise the whole draft.',
         ]),
                 S('Install: one command', [
           '**Two ways, pick one.** This section is the command you run yourself; the next one is the same job written as a prompt for DSH.',
@@ -71,7 +68,8 @@ S('Requirements', [
           'DeepSeek Harness `>= 0.2.0-rc.1` and a Web profile: the pocket renders inside the composer and needs the conversation slots plus a web server.',
           'Windows, macOS and Linux run the same file. The interface language follows the DSH setting.',
           'The Desktop client is untested. The slot tree is probably the same, and “probably” is not verified, so it is not claimed.',
-          'Verified on the latest 1214 release: DSH 0.3.0-rc.2 (2026-12-14). The composer slots are unchanged.',
+          'Checked on DSH 0.2.2-rc.5, 0.3.0-rc.5 and 0.4.0-rc.1 on 2026-12-28: the web profile mounted the plugin with no page or console errors, and its host routes worked.',
+          'On 2026-12-29, version 1.0.24 on DSH 0.4.0-rc.1: saving the composer draft with `Ctrl+Shift+S`, saving it with the panel button, and inserting a saved prompt by clicking its row all passed.',
         ]),
         S('What it deliberately does not do', [
           '**No tags, folders, import wizard or recycle bin.** Each one needs a panel, and a panel needs a decision every time you save; this tool exists so there is nothing to decide.',
@@ -118,6 +116,7 @@ S('Requirements', [
         S('长什么样', [
           '![提示词口袋展开在会话上方：搜索框、两个抽屉、一条已存提示词，右下角是那颗圆点](/images/zh-dsh-prompt-pocket.png)',
           '一张 320px 的卡片：一个搜索框、两个抽屉、一行一条，和一枚能拖到屏幕任何位置的 24px 圆点。**圆点不参与布局**——它挂在固定浮层上，展开、收起都不会让对话跳一下。',
+          '按 `Ctrl+Shift+P` 或点圆点打开，输入即过滤；`Enter` 把选中的提示词插到光标处，`Alt+Enter` 替换整段草稿。要把输入框里的内容存进来，打字时按 `Ctrl+Shift+S`，或点面板顶部的**存当前输入**。有选中文字就存选中的，没选中就存整段草稿。',
         ]),
                 S('安装：一条命令', [
           '**两种装法，二选一。** 这一节是你在终端里自己敲的命令；下一节把同样的事写成了给 DSH 的提示词。',
@@ -156,7 +155,8 @@ S('运行要求', [
           'DeepSeek Harness `>= 0.2.0-rc.1`，Web profile：口袋渲染在输入框里，要用会话插槽和 web 服务。',
           'Windows、macOS、Linux 跑的是同一份代码。界面语言跟随 DSH 的设置。',
           '桌面客户端没验证过。插槽树大概率一样，但「大概率」不等于验证过，所以不写支持。',
-          '已在最新 1214 版本上验证：DSH 0.3.0-rc.2（2026-12-14）。输入框插槽没有变化。',
+          '已在 2026-12-28 按 DSH 0.2.2-rc.5、0.3.0-rc.5、0.4.0-rc.1 复核：web profile 正常挂载插件，页面与控制台无报错，宿主路由工作正常。',
+          '2026-12-29 在 DSH 0.4.0-rc.1 上测试 1.0.24：按 `Ctrl+Shift+S` 存输入框草稿、点面板上的按钮存草稿、点一行把已存提示词插回输入框，都通过。',
         ]),
         S('它刻意不做什么', [
           '**不做标签、文件夹、导入向导、回收站。** 这些每一样都要求一个面板，而面板要求你每次保存都做一次决定；这个工具就是为了让你没有决定可做。',
