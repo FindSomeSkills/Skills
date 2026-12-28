@@ -69,7 +69,7 @@ S('Requirements', [
           'Windows, macOS and Linux run the same file. The interface language follows the DSH setting.',
           'The Desktop client is untested. The slot tree is probably the same, and “probably” is not verified, so it is not claimed.',
           'Checked on DSH 0.2.2-rc.5, 0.3.0-rc.5 and 0.4.0-rc.1 on 2026-12-28: the web profile mounted the plugin with no page or console errors, and its host routes worked.',
-          'On 2026-12-29, version 1.0.24 on DSH 0.4.0-rc.1: saving the composer draft with `Ctrl+Shift+S`, saving it with the panel button, and inserting a saved prompt by clicking its row all passed.',
+          'On 2026-12-29, version 1.0.25 on DSH 0.4.0-rc.1: saving the composer draft with `Ctrl+Shift+S`, saving it with the panel button, and inserting a saved prompt by clicking its row all passed. The panel now shows `Ctrl+Shift+S` above the search box, not only in a tooltip.',
         ]),
         S('What it deliberately does not do', [
           '**No tags, folders, import wizard or recycle bin.** Each one needs a panel, and a panel needs a decision every time you save; this tool exists so there is nothing to decide.',
@@ -156,7 +156,7 @@ S('运行要求', [
           'Windows、macOS、Linux 跑的是同一份代码。界面语言跟随 DSH 的设置。',
           '桌面客户端没验证过。插槽树大概率一样，但「大概率」不等于验证过，所以不写支持。',
           '已在 2026-12-28 按 DSH 0.2.2-rc.5、0.3.0-rc.5、0.4.0-rc.1 复核：web profile 正常挂载插件，页面与控制台无报错，宿主路由工作正常。',
-          '2026-12-29 在 DSH 0.4.0-rc.1 上测试 1.0.24：按 `Ctrl+Shift+S` 存输入框草稿、点面板上的按钮存草稿、点一行把已存提示词插回输入框，都通过。',
+          '2026-12-29 在 DSH 0.4.0-rc.1 上测试 1.0.25：按 `Ctrl+Shift+S` 存输入框草稿、点面板上的按钮存草稿、点一行把已存提示词插回输入框，都通过。面板在搜索框上方直接写着 `Ctrl+Shift+S`，不再只藏在悬停提示里。',
         ]),
         S('它刻意不做什么', [
           '**不做标签、文件夹、导入向导、回收站。** 这些每一样都要求一个面板，而面板要求你每次保存都做一次决定；这个工具就是为了让你没有决定可做。',
