@@ -1,12 +1,15 @@
 ---
 import GuidesBlock from './GuidesBlock.astro';
+import SessionWorkbench from './SessionWorkbench.astro';
 import { TOOLS, COPY } from '../lib/content.mjs';
+import { TOOL_GROUPS } from '../lib/tool-groups.mjs';
 import { iconFor } from '../lib/icons.mjs';
 import { inline } from '../lib/inline.mjs';
 const { lang } = Astro.props;
 const t = COPY[lang].home;
 const extra = COPY[lang].homeExtra;
-const prefix = lang === 'zh' ? '/zh/' : '/';
+const zh = lang === 'zh';
+const prefix = zh ? '/zh/' : '/';
 const toolHref = (slug) =>
   slug === 'sync-hub'
     ? `${prefix}sync-hub/`
@@ -15,63 +18,287 @@ const toolHref = (slug) =>
       : slug === 'dsh-prompt-pocket'
         ? `${prefix}plugins/dsh-prompt-pocket/`
         : `${prefix}tools/${slug}/`;
+const groups = TOOL_GROUPS.map((group) => ({
+  ...group,
+  tools: group.items.map((slug) => {
+    const tool = TOOLS.find((candidate) => candidate.slug === slug);
+    if (!tool) throw new Error(`Homepage tool group references unknown tool: ${slug}`);
+    return tool;
+  }),
+}));
+const groupedCount = groups.reduce((sum, group) => sum + group.tools.length, 0);
+if (groupedCount !== TOOLS.length) throw new Error('Homepage tool groups must cover every tool exactly once');
+const toolBySlug = new Map(TOOLS.map((tool) => [tool.slug, tool]));
+
+const tasks = zh
+  ? [
+      {
+        title: '会话从列表里消失了',
+        body: '文件可能还在磁盘上。对照 sessions 文件夹与工作区索引，列出 DSH 从未收进列表的会话 id。',
+        slugs: ['session-index-doctor'],
+      },
+      {
+        title: '上下文窗口快满了',
+        body: '填入 DSH 显示的 token 数字，估算还能撑几回合、何时触发压缩。页面不会从磁盘读取会话。',
+        slugs: ['context-budget'],
+      },
+      {
+        title: '会话文件很大，或同步感觉很慢',
+        body: '在不压缩文件的情况下数 zstd 帧，再比较会话大小，并生成备份和删除命令。',
+        slugs: ['zstd-frame-inspector', 'session-purge'],
+      },
+      {
+        title: '你想在另一台机器上接着用这些会话',
+        body: '跨机器同步会话与工作区索引；或修正一个会话的路径、附件和工作区条目，让它在另一台电脑上能打开。',
+        slugs: ['sync-hub', 'handoff'],
+      },
+      {
+        title: '某个技能似乎在吃上下文',
+        body: '按技能在使用前预占的上下文字符数估算排序，再决定保留或移除哪个。',
+        slugs: ['skill-load-audit'],
+      },
+      {
+        title: '总记不住哪些会话还没做完',
+        body: '在会话旁记待办和提示词，再把正在等你的会话收进一个列表。',
+        slugs: ['dsh-todo-bar', 'dsh-prompt-pocket', 'waiting-for-me'],
+      },
+      {
+        title: '页面或回复一眼像模板',
+        body: '找出文字和界面里的机械痕迹，每条附上原因与改法。',
+        slugs: ['deai-kit'],
+      },
+      {
+        title: 'DeepSeek 现在是五折时段吗',
+        body: '开始长任务前先看北京时间的价格时段；页面也会显示你本机的时钟。',
+        slugs: ['offpeak'],
+      },
+    ]
+  : [
+      {
+        title: 'A session is missing from the list',
+        body: 'The file may still be on disk. Compare the sessions folder with the workspace index and list ids the app never picked up.',
+        slugs: ['session-index-doctor'],
+      },
+      {
+        title: 'The context window is nearly full',
+        body: 'Enter the token numbers DSH shows to estimate turns left and when compaction starts. Nothing is read from disk.',
+        slugs: ['context-budget'],
+      },
+      {
+        title: 'A session file is large, or sync feels slow',
+        body: 'Count zstd frames without decompressing the file, compare session sizes, and get backup and delete commands.',
+        slugs: ['zstd-frame-inspector', 'session-purge'],
+      },
+      {
+        title: 'You want the same sessions on another machine',
+        body: 'Sync sessions and the workspace index across machines, or fix one session’s paths, attachments and workspace entry so it opens on another computer.',
+        slugs: ['sync-hub', 'handoff'],
+      },
+      {
+        title: 'One skill seems to be eating context',
+        body: 'Estimate the context each installed skill reserves before you use it, then decide which one to remove.',
+        slugs: ['skill-load-audit'],
+      },
+      {
+        title: 'You keep losing track of unfinished work',
+        body: 'Keep a todo bar and prompt notes beside the session, then collect the sessions waiting on you into one list.',
+        slugs: ['dsh-todo-bar', 'dsh-prompt-pocket', 'waiting-for-me'],
+      },
+      {
+        title: 'A page or reply reads like a template',
+        body: 'Highlight mechanical writing and UI patterns, with the reason and a fix for each.',
+        slugs: ['deai-kit'],
+      },
+      {
+        title: 'Is DeepSeek half price right now?',
+        body: 'Check the Beijing-time price window before starting a long run. The page also shows your local clock.',
+        slugs: ['offpeak'],
+      },
+    ];
+
+const boundaries = [
+  {
+    title: zh ? '浏览器里' : 'In the browser',
+    body: zh
+      ? '索引、帧、预算、技能、清理和 De-AI 页面都是页面里的 JavaScript。你选择的文件留在本机，没有后端可以发送。Context Budget 只读你输入的数值；Session Purge 只打印命令，由你自己执行。'
+      : 'The index, frame, budget, skill, purge and De-AI pages are JavaScript in the page. Files you select stay on your machine; there is no backend to send them to. Context Budget reads only what you type, and Session Purge prints commands for you to run.',
+  },
+  {
+    title: zh ? '你自己的机器上' : 'On your own machines',
+    body: zh
+      ? 'DSH Sync Hub 和 Handoff 是下载后自己运行的命令行工具。Sync Hub 需要 Node.js 20 或更高版本，支持 Windows、macOS 和 Linux。Handoff 需要 Node.js 22.15 或更高版本，并且两台机器都要有 git；目前支持 Windows 和 macOS。'
+      : 'DSH Sync Hub and Handoff are command-line tools you download and run yourself. Sync Hub needs Node.js 20 or newer and runs on Windows, macOS and Linux. Handoff needs Node.js 22.15 or newer plus git on both machines, and currently supports Windows and macOS.',
+  },
+  {
+    title: zh ? '当前核对的格式' : 'Format checked now',
+    body: zh
+      ? '这些工具已在 2026-12-30 按 DSH 0.4.0-rc.2 复核。会话文件仍是 `session.v4.jsonl.zstd`；workspace 是 unit version 3，目录保存在默认环境里，Handoff 和 Sync Hub 也兼容旧的 version 2。DeepSeek 模型仍是 DeepSeek-V4.1-Flash-1214。'
+      : 'These tools were checked against DSH 0.4.0-rc.2 on 2026-12-30. Session files still use `session.v4.jsonl.zstd`; workspace is unit version 3, with the directory held in the default environment, and Handoff and Sync Hub also support the older version 2. The DeepSeek model remains DeepSeek-V4.1-Flash-1214.',
+  },
+];
 ---
-<h1>{t.h1}</h1>
-<p class="lede">{t.lede}</p>
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="hero-copy">
+    <h1 id="home-title">{t.h1}</h1>
+    <p class="lede">{t.lede}</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#tools">{zh ? '查看全部工具' : 'Explore the tools'} <span aria-hidden="true">↓</span></a>
+      <a class="hero-secondary" href="#start-here">{zh ? '从这里开始' : 'Getting started'} <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="hero-proof">
+      <span>{zh ? `${TOOLS.length} 个工具` : `${TOOLS.length} tools`}</span>
+      <span>{zh ? '浏览器工具留在本机' : 'Browser tools stay local'}</span>
+      <span>{zh ? '自托管同步' : 'Self-hosted sync'}</span>
+    </p>
+  </div>
+  <div class="hero-console">
+    <SessionWorkbench lang={lang} />
+  </div>
+</section>
+
+<section id="start-here" class="home-section home-choices" aria-labelledby="choose-title">
+  <div class="home-section-head">
+    <h2 id="choose-title">{zh ? '按遇到的问题找工具' : 'Choose by what you need'}</h2>
+    <p>{zh ? '直接从症状或任务开始。链接会打开对应工具页，前提和限制写在那里。' : 'Start from the job or symptom. Each link opens the tool page, where its inputs, limits and requirements are written out.'}</p>
+  </div>
+  <div class="task-grid">
+    {tasks.map((task) => (
+      <article class="task-item">
+        <h3>{task.title}</h3>
+        <p>{task.body}</p>
+        <div class="task-links">
+          {task.slugs.map((slug) => (
+            <a href={toolHref(slug)}>{toolBySlug.get(slug)?.name ?? slug} <span aria-hidden="true">→</span></a>
+          ))}
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
 <p class="kit-strip"><a href={`${prefix}tools/deai-kit/`}>{COPY[lang].kitStrip} →</a></p>
 
-<h2 id="tools">{t.toolsH}</h2>
-<div class="grid">
-  {TOOLS.map((tool) => {
-    const detail = extra.outcomes[tool.slug];
-    const card = (
-      <a class="card" href={toolHref(tool.slug)}>
-        <span class="card-top">
-          <span class="card-icon" set:html={iconFor(tool.slug)} />
-          <span class="badges">
-            {tool.synced && <span class="sync-badge">{lang === 'zh' ? '自动同步' : 'auto-sync'}</span>}
-            <span class="status-badge">{tool.status === 'beta' ? (lang === 'zh' ? '内测' : 'beta') : (lang === 'zh' ? '稳定' : 'stable')}</span>
-          </span>
-        </span>
-        <h3>{tool.name}</h3>
-        <p class="card-meta">{tool.meta[lang]}</p>
-        {tool.shot && (
-          <img class="card-shot" src={tool.shot[lang] ?? tool.shot.en} alt={lang === 'zh' ? `${tool.name}：面板底部是最后一次同步时间` : `${tool.name}: the panel with the last sync time`} loading="lazy" />
-        )}
-        <p class="card-outcome" set:html={inline(detail?.outcome ?? '')} />
-        <span class="card-more">{detail?.demoLabel ?? extra.demoCta}</span>
-      </a>
-    );
-    return card;
-  })}
-</div>
-<p class="note">{t.toolsNote}</p>
-<p class="feedback-entry">
-  {lang === 'zh' ? '结果不对、页面上有错，或者缺一个功能？' : 'Wrong result, a wrong fact, or a missing feature?'}
-  <a href={`${prefix}feedback/`}>{lang === 'zh' ? '反馈与报错 →' : 'Send feedback →'}</a>
-</p>
-<p class="card-extra">
-  <a href={`${prefix}tools/session-purge/#one-click`}>{lang === 'zh' ? '登记一键清理需求' : 'Register interest in one-click cleanup'}</a>
-</p>
+<section class="home-tools" aria-labelledby="tools">
+  <div class="section-head">
+    <h2 id="tools">{t.toolsH}</h2>
+    <p class="note tools-note">{t.toolsNote}</p>
+  </div>
+
+  <div class="tool-groups">
+    {groups.map((group) => (
+      <section class={`tool-group tool-group--${group.id}`} aria-labelledby={`group-${group.id}`}>
+        <div class="tool-group-head">
+          <div class="tool-group-title">
+            <h3 id={`group-${group.id}`}>{zh ? group.zh : group.en}</h3>
+            <span class="tool-group-count">{group.tools.length} {zh ? '个工具' : group.tools.length === 1 ? 'tool' : 'tools'}</span>
+          </div>
+          <p class="tool-group-blurb">{zh ? group.blurbZh : group.blurbEn}</p>
+        </div>
+        <div class="tool-grid">
+          {group.tools.map((tool) => {
+            const detail = extra.outcomes[tool.slug];
+            return (
+              <a class="card tool-card" href={toolHref(tool.slug)}>
+                <span class="card-top">
+                  <span class="card-icon" set:html={iconFor(tool.slug)} />
+                  <span class="badges">
+                    {tool.synced && <span class="sync-badge">{zh ? '自动同步' : 'auto-sync'}</span>}
+                    <span class="status-badge">{tool.status === 'beta' ? (zh ? '内测' : 'beta') : (zh ? '稳定' : 'stable')}</span>
+                  </span>
+                </span>
+                <h3>{lang === 'zh' && tool.nameZh ? tool.nameZh + ' · ' + tool.name : tool.name}</h3>
+                <p class="card-meta">{tool.meta[lang]}</p>
+                {tool.shot && (
+                  <img class="card-shot" src={tool.shot[lang] ?? tool.shot.en} alt={zh ? `${tool.name}：面板底部是最后一次同步时间` : `${tool.name}: the panel with the last sync time`} loading="lazy" />
+                )}
+                <p class="card-outcome" set:html={inline(detail?.outcome ?? '')} />
+                <span class="card-more">{detail?.demoLabel ?? extra.demoCta}</span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <p class="version-line">
+    {zh
+      ? <><strong>版本 0.8</strong> · 2026-12-24：「等我做」0.2.1——记下没做完的会话，下次点「继续」直接接着做。<a href={`${prefix}changelog/`}>改了什么 →</a></>
+      : <><strong>Version 0.8</strong> · 2026-12-24: Waiting For Me 0.2 — save an unfinished session, then click Continue to pick it up where it stopped. <a href={`${prefix}changelog/`}>What changed →</a></>}
+  </p>
+  <p class="feedback-entry">
+    {zh ? '结果不对、页面上有错，或者缺一个功能？' : 'Wrong result, a wrong fact, or a missing feature?'}{' '}
+    <a href={`${prefix}feedback/`}>{zh ? '反馈与报错 →' : 'Send feedback →'}</a>
+  </p>
+  <p class="card-extra">
+    <a href={`${prefix}tools/session-purge/#one-click`}>{zh ? '登记一键清理需求' : 'Register interest in one-click cleanup'}</a>
+  </p>
+</section>
+
+<section class="home-section home-boundaries" aria-labelledby="boundaries-title">
+  <div class="home-section-head">
+    <h2 id="boundaries-title">{zh ? '哪些在本机处理，哪些要自己运行' : 'What runs where'}</h2>
+    <p>{zh ? '打开会话文件前先看清：哪些留在浏览器里，哪些要你自己运行，以及这些工具是按哪个格式核对的。' : 'Before opening a session file: what stays in the browser, what you run yourself, and which format these tools were tested against.'}</p>
+  </div>
+  <div class="boundary-grid">
+    {boundaries.map((item) => (
+      <article class="boundary-item">
+        <h3>{item.title}</h3>
+        <p set:html={inline(item.body)} />
+      </article>
+    ))}
+  </div>
+</section>
 
 <GuidesBlock lang={lang} />
 
-<h2>{t.whyH}</h2>
-{t.why.map((item) => (
-  <div>
-    <h3>{item.h}</h3>
-    <p>{item.p}</p>
+<section class="home-section home-why" aria-labelledby="why-title">
+  <h2 id="why-title">{t.whyH}</h2>
+  <div class="why-grid">
+    {t.why.map((item) => (
+      <article class="why-item">
+        <h3>{item.h}</h3>
+        <p>{item.p}</p>
+      </article>
+    ))}
   </div>
-))}
+</section>
 
-<h2>{t.faqH}</h2>
-{t.faq.map((item) => (
-  <details>
-    <summary>{item.q}</summary>
-    <p>{item.a}</p>
-  </details>
-))}
+<section class="home-section home-faq" aria-labelledby="faq-title">
+  <div class="home-faq-head">
+    <h2 id="faq-title">{t.faqH}</h2>
+  </div>
+  <div class="home-faq-list">
+    {t.faq.map((item) => (
+      <details>
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
 
-<p style="margin-top:28px">
-  <a class="cta" href={`${prefix}sync-hub/`}>{t.cta} →</a>
+<p class="home-final-cta">
+  <a class="cta" href={`${prefix}sync-hub/`}>{t.cta} <span aria-hidden="true">→</span></a>
 </p>
+
+<script is:inline>
+  // On a phone the full workbench follows the task finder, so real tool entry
+  // points arrive first. Desktop keeps the two-column hero composition.
+  (() => {
+    const hero = document.querySelector('.home-hero');
+    const workbench = hero && hero.querySelector('.hero-console');
+    const choices = document.querySelector('.home-choices');
+    if (!hero || !workbench || !choices) return;
+    const query = matchMedia('(max-width: 760px)');
+    const place = () => {
+      if (query.matches) {
+        if (choices.nextElementSibling !== workbench) choices.after(workbench);
+      } else if (workbench.parentElement !== hero) {
+        hero.append(workbench);
+      }
+    };
+    if (query.addEventListener) query.addEventListener('change', place);
+    place();
+  })();
+</script>

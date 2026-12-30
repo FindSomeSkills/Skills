@@ -20,6 +20,7 @@ import { VERSUS } from '../lib/content-versus.mjs';
 import { PLUGIN_INDEX, PLUGINS, pluginPage } from '../lib/content-plugins.mjs';
 import { communityPage, communityByGroup } from '../lib/content-community.mjs';
 import DeaiKit from '../components/DeaiKit.astro';
+import WaitingForMe from '../components/WaitingForMe.astro';
 import EmbedBlock from '../components/EmbedBlock.astro';
 import FeedbackPage from '../components/FeedbackPage.astro';
 import ToolPromptBlock from '../components/ToolPromptBlock.astro';
@@ -35,6 +36,7 @@ import { SYMPTOM_OVERRIDE } from '../lib/conflict-symptom.mjs';
 import { PURGE_SECTIONS } from '../lib/content-purge-sections.mjs';
 import { COPY, SITE, pageList } from '../lib/content.mjs';
 import { updatedFor } from '../lib/updated.mjs';
+import { metaDescriptionFor } from '../lib/meta-descriptions.mjs';
 
 export function getStaticPaths() {
   return pageList().map((p) => ({
@@ -61,7 +63,7 @@ const feedbackCopy = page === 'feedback'
   ? (lang === 'zh'
       ? {
           title: '反馈与报错 — dshtoolbox.com',
-          desc: '选一个工具，写清你做了什么、看到什么、期望什么。提交会跳到 GitHub，这个站不收集表单数据。',
+          desc: '选一个工具，写清你做了什么、看到什么、期望什么。提交会跳到 GitHub 开 issue，这个站不收集表单数据，也不用留邮箱。问题公开讨论。',
           h1: '反馈与报错',
         }
       : {
@@ -100,8 +102,13 @@ const errorSiblings = baseSlug.startsWith('guides/errors/')
 
 // 真实上线日；未列出的 article 页沿用 2026-11-13
 const PUBLISHED_ON = {
+  'tools/waiting-for-me': '2026-12-24',
   'guides/errors/no-matching-version': '2026-11-23',
   'guides/errors/command-not-found-dsh': '2026-11-23',
+  'guides/errors/delete-session': '2026-12-10',
+  'guides/errors/remove-plugin': '2026-12-10',
+  'guides/errors/package-manager-pin': '2026-12-10',
+  'changelog': '2026-12-09',
   'guides/mcp': '2026-11-24',
   'guides/skills': '2026-11-24',
   'guides/subagent': '2026-11-24',
@@ -110,7 +117,8 @@ const PUBLISHED_ON = {
 
 // 冲突页：包名 → 详情页链接（社区包按 owner/slug，官方包按短名）；中文页加 /zh 前缀
 const langPrefix = lang === 'zh' ? '/zh' : '';
-const PKG_TO_HREF = new Map(COMMUNITY.map((x) => [x.pkg, `${langPrefix}/plugins/${x.owner}/${x.slug}/`]));
+// 已合并的社区页不再有独立页，链到目录页而不是一个会 301 的旧地址
+const PKG_TO_HREF = new Map(COMMUNITY.map((x) => [x.pkg, isMerged(x.owner, x.slug) ? `${langPrefix}/plugins/` : `${langPrefix}/plugins/${x.owner}/${x.slug}/`]));
 const OFFICIAL_HREF = (pkg) => `${langPrefix}/plugins/` + pkg.replace('@deepseek-ai/', '') + '/';
 const withHrefs = (groups) => (groups ?? []).map((g) => ({
   ...g,
@@ -144,12 +152,20 @@ const faqLd = Array.isArray(faqItems) && faqItems.length > 0
     }
   : null;
 
+// 面包屑的中间层：报错子页挂到报错总览下，插件详情页挂到目录页下。两层索引页都真实存在。
+const breadcrumbHub = (baseSlug.startsWith('guides/errors/') && baseSlug !== 'guides/errors')
+  ? { name: lang === 'zh' ? 'DeepSeek Harness 报错对照' : 'DeepSeek Harness errors', item: `${base}/${lang === 'zh' ? 'zh/' : ''}guides/errors/` }
+  : (baseSlug.startsWith('plugins/') && baseSlug !== 'plugins' && baseSlug !== 'plugins/conflicts'
+    ? { name: lang === 'zh' ? 'DeepSeek Harness 插件' : 'DeepSeek Harness plugins', item: `${base}/${lang === 'zh' ? 'zh/' : ''}plugins/` }
+    : null);
+
 const breadcrumb = (slug === '' || slug === 'zh') ? null : {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: copy.nav.home, item: `${base}/${lang === 'zh' ? 'zh/' : ''}` },
+    ...(breadcrumbHub ? [{ '@type': 'ListItem', position: 2, name: breadcrumbHub.name, item: breadcrumbHub.item }] : []),
     ...(slug.includes('/') || page !== 'home'
-      ? [{ '@type': 'ListItem', position: 2, name: t.h1 ?? SITE.name, item: `${base}/${slug}/` }]
+      ? [{ '@type': 'ListItem', position: breadcrumbHub ? 3 : 2, name: t.h1 ?? SITE.name, item: `${base}/${slug}/` }]
       : []),
   ],
 };
@@ -159,9 +175,12 @@ const breadcrumb = (slug === '' || slug === 'zh') ? null : {
 const isToolPage = baseSlug === 'sync-hub' || baseSlug.startsWith('tools/');
 const isPluginDetail = baseSlug.startsWith('plugins/') && baseSlug !== 'plugins' && baseSlug !== 'plugins/conflicts';
 const isPluginsIndex = baseSlug === 'plugins';
+const isOwnPlugin = baseSlug === 'plugins/dsh-todo-bar' || baseSlug === 'plugins/dsh-prompt-pocket';
+const isInteractiveTool = ['zstd', 'budget', 'doctor', 'skills', 'kit', 'purge'].includes(page);
 const isLibrary = baseSlug.startsWith('plugins/') && Boolean(LIBRARY[baseSlug.slice('plugins/'.length)]);
 const isArticlePage = baseSlug.startsWith('guides/') || baseSlug.startsWith('compare/') || baseSlug === 'plugins/conflicts' || baseSlug === 'reference';
 const pageUrl = `${base}/${slug ? `${slug}/` : ''}`;
+const effectiveDesc = metaDescriptionFor(`/${slug ? `${slug}/` : ''}`, t.desc ?? `${t.lede}`.slice(0, 155));
 
 const software = isToolPage
   ? {
@@ -174,7 +193,7 @@ const software = isToolPage
       operatingSystem: 'Windows, macOS, Linux, Android',
       image: `${base}/og.png`,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      description: t.desc,
+      description: effectiveDesc,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       isAccessibleForFree: true,
       inLanguage: lang === 'zh' ? 'zh-Hans' : 'en',
@@ -187,7 +206,7 @@ const software = isToolPage
         '@type': 'SoftwareSourceCode',
         name: t.h1,
         url: pageUrl,
-        description: t.desc,
+        description: effectiveDesc,
         inLanguage: lang === 'zh' ? 'zh-Hans' : 'en',
         dateModified: updatedFor(baseSlug),
         ...(PKG_CREATED[t.h1] ? { datePublished: PKG_CREATED[t.h1] } : {}),
@@ -199,7 +218,7 @@ const software = isToolPage
         url: pageUrl,
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Windows, macOS, Linux',
-        description: t.desc,
+        description: effectiveDesc,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         isAccessibleForFree: true,
         inLanguage: lang === 'zh' ? 'zh-Hans' : 'en',
@@ -215,7 +234,7 @@ const collection = isPluginsIndex
       '@type': 'CollectionPage',
       name: t.h1,
       url: pageUrl,
-      description: t.desc,
+      description: effectiveDesc,
       inLanguage: lang === 'zh' ? 'zh-Hans' : 'en',
       image: `${base}/og.png`,
       mainEntity: {
@@ -249,7 +268,7 @@ const howTo = page === 'syncHub' && Array.isArray(t.steps)
   ? {
       '@type': 'HowTo',
       name: lang === 'zh' ? '如何跨设备同步 DSH 会话' : 'How to sync DSH sessions across machines',
-      description: t.desc,
+      description: effectiveDesc,
       totalTime: 'PT10M',
       tool: [{ '@type': 'HowToTool', name: 'DSH Sync Hub' }],
       step: t.steps.map((step, i) => ({
@@ -265,8 +284,9 @@ const howTo = page === 'syncHub' && Array.isArray(t.steps)
 const techArticle = isArticlePage
   ? {
       '@type': 'TechArticle',
+      name: t.h1,
       headline: t.h1,
-      description: t.desc,
+      description: effectiveDesc,
       url: pageUrl,
       image: `${base}/og.png`,
       datePublished: PUBLISHED_ON[baseSlug] ?? '2026-11-13',
@@ -277,7 +297,7 @@ const techArticle = isArticlePage
         '@type': 'Organization',
         name: SITE.name,
         url: `${base}/`,
-        logo: { '@type': 'ImageObject', url: `${base}/og.png` },
+        logo: { '@type': 'ImageObject', url: `${base}/icon-512.png` },
       },
       about: { '@type': 'SoftwareApplication', name: 'DeepSeek Harness' },
       mainEntityOfPage: pageUrl,
@@ -304,7 +324,7 @@ const pageDesc = t.desc ?? `${t.lede}`.slice(0, 155);
 ---
 <Base title={pageTitle} description={pageDesc} lang={lang} slug={slug} jsonLd={jsonLd} robots={article?.noindex || noindex ? 'noindex,follow' : 'index,follow'}>
   {page === 'home' && <HomePage lang={lang} />}
-  <div class="tool-region" data-tool-region>
+  <div class:list={['tool-region', isInteractiveTool && 'tool-region--interactive']} data-tool-region>
   {page === 'syncHub' && <SyncHubPage lang={lang} />}
   {page === 'handoff' && <HandoffPage lang={lang} />}
   {page === 'offpeak' && <OffpeakPage lang={lang} />}
@@ -315,13 +335,15 @@ const pageDesc = t.desc ?? `${t.lede}`.slice(0, 155);
   {page === 'reference' && <ReferencePage lang={lang} />}
   {page === 'compare' && <ComparePage lang={lang} />}
   {page === 'kit' && <DeaiKit lang={lang} />}
+  {page === 'waiting' && <WaitingForMe lang={lang} />}
   {page === 'purge' && <SessionPurge t={PURGE[lang]} sections={PURGE_SECTIONS[lang]} />}
   {page === 'feedback' && <FeedbackPage lang={lang} />}
-  {['syncHub', 'handoff', 'offpeak', 'zstd', 'budget', 'doctor', 'skills', 'kit', 'purge'].includes(page) && (
+  {( ['syncHub', 'handoff', 'offpeak', 'zstd', 'budget', 'doctor', 'skills', 'kit', 'purge', 'waiting'].includes(page) ||
+     baseSlug === 'plugins/dsh-todo-bar' || baseSlug === 'plugins/dsh-prompt-pocket' ) && (
     <p class="tool-compat">
       {lang === 'zh'
-        ? '已适配最新 1214 版本：DSH 0.3.0-rc.2（2026-12-14）与 DeepSeek-V4.1-Flash-1214。'
-        : 'Verified against the latest 1214 release: DSH 0.3.0-rc.2 (2026-12-14) and DeepSeek-V4.1-Flash-1214.'}
+        ? '已适配 DSH 0.4.0-rc.2（2026-12-30）：会话文件仍是 v4；workspace 是 v3，目录保存在默认环境里。DeepSeek 模型仍是 DeepSeek-V4.1-Flash-1214。'
+        : 'Checked on DSH 0.4.0-rc.2 (2026-12-30): session files remain v4; workspace is v3, with the directory held in the default environment. The DeepSeek model remains DeepSeek-V4.1-Flash-1214.'}
     </p>
   )}
   {['zstd', 'budget', 'doctor', 'skills', 'kit', 'purge'].includes(page) && (
@@ -340,7 +362,7 @@ const pageDesc = t.desc ?? `${t.lede}`.slice(0, 155);
     </p>
   )}
   </div>
-  {article && page !== 'purge' && <Article data={article} siblings={errorSiblings} lang={lang} plugins={baseSlug === 'plugins' ? PLUGINS : []} groups={baseSlug === 'plugins' ? communityByGroup() : conflictGroups} />}
+  {article && page !== 'purge' && <Article data={article} siblings={errorSiblings} lang={lang} plugins={baseSlug === 'plugins' ? PLUGINS : []} groups={baseSlug === 'plugins' ? communityByGroup() : conflictGroups} kind={isPluginsIndex ? 'plugin-index' : isOwnPlugin ? 'own-plugin' : 'article'} />}
   {page !== 'home' && page !== 'compare' && page !== 'syncHub' && !article && faqItems.length > 0 && (
     <Faq items={faqItems} heading={lang === 'zh' ? '常见问题' : 'Common questions'} />
   )}

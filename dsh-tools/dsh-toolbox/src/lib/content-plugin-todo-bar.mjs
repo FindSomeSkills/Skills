@@ -14,7 +14,6 @@ export const TODO_BAR_PAGE = {
       ],
       sections: [
         S('What it shows', [
-          '![dsh-todo-bar floating over the session](/images/dsh-todo-bar.png)',
           'Three things, in one 360px card: today\'s date and weekday, how many manual items are still open, and the scheduled tasks the host has queued for today.',
           '**Scheduled tasks sit in the same card as your own list** — no other plugin in this ecosystem does that. They are read-only: they belong to the scheduler, and the bar only shows what today is already committed to, **so you stop double-booking yourself.**',
         ]),
@@ -78,7 +77,8 @@ S('Requirements', [
           'DeepSeek Harness `>= 0.2.0-rc.1` for the `shell.overlay` slot and `ctx.webServer`. A Web profile is required: CLI-only profiles have no web server, so the browser half has nothing to render into.',
           'No platform code. Windows, macOS and Linux run the same file; the interface language follows whatever DSH is set to.',
           'The Desktop client is untested. The slot tree is probably the same, but "probably" is not "verified", so it is not claimed.',
-          'Verified on the latest 1214 release: DSH 0.3.0-rc.2 (2026-12-14). The `shell.overlay` slot and `ctx.webServer` are unchanged.',
+          'Checked on DSH 0.2.2-rc.5, 0.3.0-rc.5 and 0.4.0-rc.1 on 2026-12-28: the web profile mounted the plugin with no page or console errors, and its host routes worked.',
+          'On 2026-12-30, version 0.2.5 on DSH 0.4.0-rc.2: the live Web profile rendered the bar, and all 13 checks in `scripts/verify.mjs` passed (unit tests, HTTP routes, add/edit/toggle/remove, schedule aggregation, midnight rollover, corruption recovery and atomic writes).',
         ]),
         S('What it deliberately does not do', [
           '**No reminders** — DSH already schedules work, and a second reminder system would fight it.',
@@ -97,7 +97,7 @@ S('Requirements', [
     },
     zh: {
       title: 'dsh-todo-bar — 一条不用打开的待办栏',
-      desc: '浮在 DeepSeek Harness 界面上的待办条。能拖到任何位置并记住，显示今天的日期、还剩几项，以及宿主里已经排好的自动化任务。',
+      desc: '浮在 DeepSeek Harness 界面上的待办条。能拖到任何位置并记住，显示今天的日期、还剩几项，以及宿主里已经排好的自动化任务。装插件，当前窗口就有。360px 卡片并排显示日期、待办和自动化任务；时间写在待办开头，跨零点只带未完成项过去，数据在 ~/.dsh/dsh-todo-bar/state.json。',
       h1: 'dsh-todo-bar',
       cite: '一条浮在界面上的待办条。你不用打开它，它一直在。拖到任何位置都行，双击归位，挡事的时候收起来只剩一行。',
       lead: [
@@ -170,7 +170,8 @@ S('运行要求', [
           '需要 DeepSeek Harness `>= 0.2.0-rc.1`，因为要用 `shell.overlay` 插槽和 `ctx.webServer`。必须是 Web profile：纯命令行的 profile 没有 web server，浏览器那一半无处可挂。',
           '没有平台相关代码。Windows、macOS、Linux 跑的是同一份文件；界面语言跟随 DSH 的设置。',
           'Desktop 客户端没测过。插槽树大概率一样，但「大概率」不等于验证过，所以不写支持。',
-          '已在最新 1214 版本上验证：DSH 0.3.0-rc.2（2026-12-14）。`shell.overlay` 插槽和 `ctx.webServer` 没有变化。',
+          '已在 2026-12-28 按 DSH 0.2.2-rc.5、0.3.0-rc.5、0.4.0-rc.1 复核：web profile 正常挂载插件，页面与控制台无报错，宿主路由工作正常。',
+          '2026-12-30 在 DSH 0.4.0-rc.2 上复测 0.2.5：实机 Web profile 正常渲染待办栏，`scripts/verify.mjs` 的 13 项全过（单元测试、HTTP 路由、增改勾删、计划任务聚合、跨天归档、损坏恢复、原子写入）。',
         ]),
         S('它刻意不做什么', [
           '**不做提醒。** DSH 自己会排任务，再加一套提醒只会打架。',
